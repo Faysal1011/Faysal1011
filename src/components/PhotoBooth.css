@@ -173,17 +173,45 @@
 
 .booth-debug-readout {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem 0.9rem;
-  padding: 0.55rem 0.85rem;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.65rem 0.9rem;
   margin-bottom: 1rem;
   background: var(--paper-ivory);
   border: 1px dashed var(--rule);
   border-radius: 3px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.74rem;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--ink-2);
+}
+
+.booth-debug-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+}
+
+.booth-debug-err {
+  color: var(--alta-red, #9e2a2b);
+}
+
+.booth-debug-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+}
+
+.booth-debug-btn {
+  padding: 0.22rem 0.55rem;
+  background: var(--paper-sheet);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--ink);
+  cursor: pointer;
 }
 
 .booth-debug-readout strong {
