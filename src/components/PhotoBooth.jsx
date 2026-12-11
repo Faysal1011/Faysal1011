@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Peer from 'peerjs';
+import { createClient } from '@supabase/supabase-js';
 import { BOOTH_COPY, SITE_INFO } from '../data/personalContent';
 import { BOOTH_FILTERS, drawFilterOnCanvas, getBoothFilter } from './PhotoBoothFilters';
 import {
@@ -278,52 +278,24 @@ function BoothFilterOverlay({ overlay, doodleNote, funnyNote }) {
   );
 }
 
-const STUN_ICE_SERVERS = [
-  { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'stun:stun2.l.google.com:19302' },
-  { urls: 'stun:stun3.l.google.com:19302' },
-  { urls: 'stun:stun4.l.google.com:19302' },
-  { urls: 'stun:stun.cloudflare.com:3478' },
-  { urls: 'stun:openrelay.metered.ca:80' },
-];
+const SUPABASE_URL =
+  import.meta.env.VITE_SUPABASE_URL || 'https://obbhjkapahcrtjqlfrnr.supabase.co';
+const SUPABASE_ANON_KEY =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  'sb_publishable_9AFCFqP1UYFLrVV2jdcxNQ_EwRcY83X';
 
-const FALLBACK_TURN_SERVERS = [
-  {
-    urls: 'turn:openrelay.metered.ca:80',
-    username: 'openrelayproject',
-    credential: 'openrelayproject',
-  },
-  {
-    urls: 'turn:openrelay.metered.ca:443',
-    username: 'openrelayproject',
-    credential: 'openrelayproject',
-  },
-  {
-    urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-    username: 'openrelayproject',
-    credential: 'openrelayproject',
-  },
-];
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-function getPeerIceServers() {
-  const servers = [...STUN_ICE_SERVERS];
-  const rawTurnUrl = import.meta.env.VITE_TURN_URL;
-  if (rawTurnUrl) {
-    const turnUrls = rawTurnUrl
-      .split(',')
-      .map((entry) => entry.trim())
-      .filter(Boolean);
-    if (turnUrls.length > 0) {
-      servers.push({
-        urls: turnUrls.length === 1 ? turnUrls[0] : turnUrls,
-        username: import.meta.env.VITE_TURN_USERNAME || undefined,
-        credential: import.meta.env.VITE_TURN_CREDENTIAL || undefined,
-      });
-    }
+const FRAME_WIDTH = 320;
+const FRAME_HEIGHT = 400;
+const FRAME_JPEG_QUALITY = 0.65;
+const FRAME_INTERVAL_MS = 83; // ~12 fps
+
+function createClientId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
   }
-  servers.push(...FALLBACK_TURN_SERVERS);
-  return servers;
+  return `client-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function PhotoBooth({
@@ -349,66 +321,52 @@ export function PhotoBooth({
   const [showJoinForm, setShowJoinForm] = useState(false);
   const [mediaReady, setMediaReady] = useState(false);
   const [localStatus, setLocalStatus] = useState('starting'); // starting | ready | error
+  const [localError, setLocalError] = useState('');
   const [localRetryTick, setLocalRetryTick] = useState(0);
-  const [peerRetryTick, setPeerRetryTick] = useState(0);
   const [status, setStatus] = useState('starting'); // starting | waiting | connecting | connected | error
   const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
-  const [micMuted, setMicMuted] = useState(false);
   const [camPaused, setCamPaused] = useState(false);
-  const [remoteAudioMuted, setRemoteAudioMuted] = useState(false);
-  const [showConnectionInfo, setShowConnectionInfo] = useState(false);
-  const [p2pTimedOut, setP2pTimedOut] = useState(false);
+  const [partnerTimedOut, setPartnerTimedOut] = useState(false);
   const [soloMode, setSoloMode] = useState(false);
   const [soloLayout, setSoloLayout] = useState('solo'); // 'solo' | 'dual'
   const [pose1Url, setPose1Url] = useState(null);
-  const [hostIdConflict, setHostIdConflict] = useState(false);
-  const [mediaDebug, setMediaDebug] = useState({
-    hasStream: false,
-    videoWidth: 0,
-    videoHeight: 0,
-    readyState: 0,
-    paused: true,
-    trackState: 'none',
-    error: '',
-  });
-  const [peerDebug, setPeerDebug] = useState({
-    peerStatus: 'idle',
-    peerId: '',
-    iceState: 'new',
-    pcState: 'new',
-    candidateTypes: '',
-    remoteStreamReceived: false,
-    remoteWidth: 0,
-    remoteHeight: 0,
-    error: '',
-  });
+  const [remoteFrameUrl, setRemoteFrameUrl] = useState(null);
 
   const remotePerson = localPerson === 'Maliha' ? 'Faysal' : 'Maliha';
-  const remotePersonRef = useRef(remotePerson);
-  remotePersonRef.current = remotePerson;
+  const localPersonRef = useRef(localPerson);
+  localPersonRef.current = localPerson;
   const roleRef = useRef(role);
   roleRef.current = role;
+  const camPausedRef = useRef(camPaused);
+  camPausedRef.current = camPaused;
+  const soloModeRef = useRef(soloMode);
+  soloModeRef.current = soloMode;
   const localNotes = getPersonNotes(localPerson);
   const remoteNotes = getPersonNotes(remotePerson);
 
   // Filter & Capture state
   const [activeFilter, setActiveFilter] = useState('heart-burst');
   const [countdown, setCountdown] = useState(null);
+  const countdownRef = useRef(countdown);
+  countdownRef.current = countdown;
   const [flashActive, setFlashActive] = useState(false);
   const [capturedUrl, setCapturedUrl] = useState(null);
   const [frameCaption, setFrameCaption] = useState(BOOTH_COPY.defaultCaption);
 
+  const clientIdRef = useRef(createClientId());
   const localVideoRef = useRef(null);
-  const remoteVideoRef = useRef(null);
+  const remoteImgRef = useRef(null);
   const localStreamRef = useRef(null);
-  const remoteStreamRef = useRef(null);
+  const offscreenCanvasRef = useRef(null);
   const pose1CanvasRef = useRef(null);
-  const peerRef = useRef(null);
-  const callRef = useRef(null);
-  const hostUnavailableRetriesRef = useRef(0);
+  const channelRef = useRef(null);
+  const channelSubscribedRef = useRef(false);
+  const statusRef = useRef(status);
+  statusRef.current = status;
   const timersRef = useRef([]);
   const captureActionRef = useRef(null);
+  const startCountdownLocalRef = useRef(null);
   const soundCallbacksRef = useRef({ onPaperSound, onChimeSound });
   soundCallbacksRef.current = { onPaperSound, onChimeSound };
 
@@ -438,47 +396,27 @@ export function PhotoBooth({
     };
   }, []);
 
-  const syncLocalVideoMetrics = useCallback((node, streamOverride) => {
-    const videoEl = node || localVideoRef.current;
-    const stream = streamOverride !== undefined ? streamOverride : localStreamRef.current;
-    const vTrack = stream?.getVideoTracks?.()[0];
-    setMediaDebug((prev) => ({
-      ...prev,
-      hasStream: Boolean(stream),
-      videoWidth: videoEl?.videoWidth || 0,
-      videoHeight: videoEl?.videoHeight || 0,
-      readyState: videoEl?.readyState ?? 0,
-      paused: videoEl?.paused ?? true,
-      trackState: vTrack ? `${vTrack.readyState}/${vTrack.enabled ? 'on' : 'off'}` : 'none',
-    }));
+  const ensureVideoPlays = useCallback((node, stream) => {
+    if (!node) return;
+    node.muted = true;
+    node.defaultMuted = true;
+    node.playsInline = true;
+    node.setAttribute('muted', '');
+    node.setAttribute('playsinline', '');
+    if (stream && node.srcObject !== stream) {
+      node.srcObject = stream;
+    }
+    if (node.srcObject) {
+      node.play?.().catch((playErr) => {
+        if (playErr?.name === 'AbortError') return;
+        setLocalError(
+          playErr
+            ? `${playErr.name || 'PlayError'}: ${playErr.message || 'play() rejected'}`
+            : ''
+        );
+      });
+    }
   }, []);
-
-  const ensureVideoPlays = useCallback(
-    (node, stream) => {
-      if (!node) return;
-      node.muted = true;
-      node.defaultMuted = true;
-      node.playsInline = true;
-      node.setAttribute('muted', '');
-      node.setAttribute('playsinline', '');
-      if (stream && node.srcObject !== stream) {
-        node.srcObject = stream;
-      }
-      if (node.srcObject) {
-        node.play?.().catch((playErr) => {
-          if (playErr?.name === 'AbortError') return;
-          setMediaDebug((prev) => ({
-            ...prev,
-            error: playErr
-              ? `${playErr.name || 'PlayError'}: ${playErr.message || 'play() rejected'}`
-              : prev.error,
-          }));
-        });
-      }
-      syncLocalVideoMetrics(node, stream);
-    },
-    [syncLocalVideoMetrics]
-  );
 
   // Callback ref so localStreamRef.current is always attached & playing when <video> mounts/re-mounts
   const attachLocalVideo = useCallback(
@@ -490,50 +428,25 @@ export function PhotoBooth({
     [ensureVideoPlays]
   );
 
-  // Callback ref so remoteStreamRef.current attaches immediately when remote <video> mounts
-  const attachRemoteVideo = useCallback((node) => {
-    remoteVideoRef.current = node;
-    if (!node || !remoteStreamRef.current) return;
-    node.playsInline = true;
-    node.setAttribute('playsinline', '');
-    if (node.srcObject !== remoteStreamRef.current) {
-      node.srcObject = remoteStreamRef.current;
-    }
-    node.play?.().catch((playErr) => {
-      if (playErr?.name === 'AbortError') return;
-      node.muted = true;
-      node.setAttribute('muted', '');
-      setRemoteAudioMuted(true);
-      node.play?.().catch(() => {});
-    });
-  }, []);
-
-  // Re-attach local & remote streams if returning from Captured Preview ("Retake") or toggling solo mode
+  // Re-attach local stream if returning from Captured Preview ("Retake") or toggling solo mode
   useEffect(() => {
     if (capturedUrl) return;
     if (mediaReady && localVideoRef.current && localStreamRef.current) {
       ensureVideoPlays(localVideoRef.current, localStreamRef.current);
     }
-    if (remoteVideoRef.current && remoteStreamRef.current) {
-      if (remoteVideoRef.current.srcObject !== remoteStreamRef.current) {
-        remoteVideoRef.current.srcObject = remoteStreamRef.current;
-      }
-      remoteVideoRef.current.playsInline = true;
-      remoteVideoRef.current.play?.().catch(() => {});
-    }
   }, [capturedUrl, mediaReady, soloMode, soloLayout, pose1Url, ensureVideoPlays]);
 
-  // 10-second P2P fallback timer: surfaces Solo / Dual-Snapshot Mode if P2P takes > 10s
+  // 10-second fallback timer: surfaces Solo / Dual-Snapshot Mode if partner hasn't joined yet
   useEffect(() => {
     if (!active || !mediaReady || status === 'connected') {
-      setP2pTimedOut(false);
+      setPartnerTimedOut(false);
       return undefined;
     }
     const timeoutId = window.setTimeout(() => {
-      setP2pTimedOut(true);
+      setPartnerTimedOut(true);
     }, 10000);
     return () => window.clearTimeout(timeoutId);
-  }, [active, mediaReady, status, roomCode, role, peerRetryTick]);
+  }, [active, mediaReady, status, roomCode, role]);
 
   // Auto-return to live duo if partner connects before user snaps any solo/dual pose
   useEffect(() => {
@@ -542,12 +455,14 @@ export function PhotoBooth({
     }
   }, [status, soloMode, pose1Url, capturedUrl, countdown]);
 
-  // Cleanly release PeerJS room ID when tab closes or refreshes
+  // Cleanly remove Supabase channel when tab closes or refreshes
   useEffect(() => {
     const handleUnload = () => {
       try {
-        callRef.current?.close();
-        peerRef.current?.destroy();
+        if (channelRef.current) {
+          supabase.removeChannel(channelRef.current);
+          channelRef.current = null;
+        }
       } catch {
         // ignore cleanup errors on unload
       }
@@ -560,41 +475,35 @@ export function PhotoBooth({
     };
   }, []);
 
-  // Start local camera & microphone independently once the floral gate is unlocked
+  // Start local video-only camera once the floral gate is unlocked
   useEffect(() => {
     if (!active) return undefined;
     let isMounted = true;
     setLocalStatus('starting');
+    setLocalError('');
 
     async function initMedia() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (!isMounted) return;
-        const msg = 'Camera access requires a secure HTTPS connection in Chrome.';
         setLocalStatus('error');
-        setMediaDebug((prev) => ({ ...prev, hasStream: false, error: msg }));
+        setLocalError('Camera access requires a secure HTTPS connection in Chrome.');
         return;
       }
-
-      setMediaDebug((prev) => ({ ...prev, error: '' }));
 
       try {
         let stream;
         try {
           stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: 'user' },
-            audio: true,
+            audio: false,
           });
         } catch (primaryErr) {
           if (!isMounted) return;
-          console.warn('[PhotoBooth/Local] Primary getUserMedia failed, retrying video-only:', primaryErr);
-          try {
-            stream = await navigator.mediaDevices.getUserMedia({
-              video: true,
-              audio: false,
-            });
-          } catch (fallbackErr) {
-            throw fallbackErr || primaryErr;
-          }
+          console.warn('[PhotoBooth/Local] Primary getUserMedia failed, retrying basic video:', primaryErr);
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          });
         }
         if (!isMounted) {
           stream.getTracks().forEach((t) => t.stop());
@@ -603,8 +512,6 @@ export function PhotoBooth({
         localStreamRef.current = stream;
         if (localVideoRef.current) {
           ensureVideoPlays(localVideoRef.current, stream);
-        } else {
-          syncLocalVideoMetrics(null, stream);
         }
         setLocalStatus('ready');
         setMediaReady(true);
@@ -621,11 +528,7 @@ export function PhotoBooth({
         const errDetail = err?.message ? `${errName}: ${err.message}` : errName;
         console.error('[PhotoBooth/Local] Camera access failed:', err);
         setLocalStatus('error');
-        setMediaDebug((prev) => ({
-          ...prev,
-          hasStream: false,
-          error: errDetail,
-        }));
+        setLocalError(errDetail);
       }
     }
 
@@ -635,431 +538,146 @@ export function PhotoBooth({
       isMounted = false;
       setMediaReady(false);
       setLocalStatus('starting');
-      callRef.current?.close();
-      peerRef.current?.destroy();
       localStreamRef.current?.getTracks().forEach((t) => t.stop());
       localStreamRef.current = null;
-      remoteStreamRef.current = null;
-      setMediaDebug({
-        hasStream: false,
-        videoWidth: 0,
-        videoHeight: 0,
-        readyState: 0,
-        paused: true,
-        trackState: 'none',
-        error: '',
-      });
     };
-  }, [active, localRetryTick, ensureVideoPlays, syncLocalVideoMetrics]);
+  }, [active, localRetryTick, ensureVideoPlays]);
 
-  // Initialize PeerJS host or connect as guest once local stream is ready
+  // Connect to Supabase Realtime Broadcast & Presence channel `booth-${roomCode}`
   useEffect(() => {
-    if (!active || !mediaReady || !localStreamRef.current) return undefined;
+    if (!active) return undefined;
 
-    callRef.current?.close();
-    callRef.current = null;
-    peerRef.current?.destroy();
-    remoteStreamRef.current = null;
-    setHostIdConflict(false);
-
-    let retryTimer = null;
-    let iceStuckTimer = null;
-    let keepaliveTimer = null;
     let disposed = false;
-    const pcListeners = [];
+    channelSubscribedRef.current = false;
+    setRemoteFrameUrl(null);
+    setErrorMsg('');
 
-    const clearCallTimers = () => {
-      if (retryTimer) {
-        window.clearTimeout(retryTimer);
-        retryTimer = null;
-      }
-      if (iceStuckTimer) {
-        window.clearTimeout(iceStuckTimer);
-        iceStuckTimer = null;
-      }
-    };
+    const channelName = `booth-${roomCode}`;
+    const clientId = clientIdRef.current;
 
-    const cleanupPcListeners = () => {
-      while (pcListeners.length > 0) {
-        const { pc, event, fn } = pcListeners.pop();
-        pc?.removeEventListener?.(event, fn);
-      }
-    };
-
-    const peerId = role === 'host' ? roomCode : undefined;
-    const iceServers = getPeerIceServers();
-    setPeerDebug({
-      peerStatus: 'initializing',
-      peerId: peerId || '(auto)',
-      iceState: 'new',
-      pcState: 'new',
-      candidateTypes: '',
-      remoteStreamReceived: false,
-      remoteWidth: 0,
-      remoteHeight: 0,
-      error: '',
-    });
-
-    const peer = new Peer(peerId, {
-      debug: 1,
+    const channel = supabase.channel(channelName, {
       config: {
-        iceServers,
-        iceCandidatePoolSize: 10,
+        presence: { key: clientId },
+        broadcast: { self: false },
       },
     });
-    peerRef.current = peer;
+    channelRef.current = channel;
 
-    // Keep host signaling socket alive and ready to answer incoming guest calls
-    if (role === 'host') {
-      keepaliveTimer = window.setInterval(() => {
-        if (disposed || peer.destroyed) return;
-        if (peer.disconnected) {
-          try {
-            peer.reconnect();
-          } catch {
-            // handled by peer.on('error')
-          }
-        }
-      }, 5000);
-    }
-
-    const attachRemoteStream = (remoteStream) => {
+    channel.on('presence', { event: 'sync' }, () => {
       if (disposed) return;
-      clearCallTimers();
-      remoteStreamRef.current = remoteStream;
-      setPeerDebug((prev) => ({
-        ...prev,
-        peerStatus: 'connected',
-        remoteStreamReceived: true,
-        error: '',
-      }));
-      if (remoteVideoRef.current) {
-        const remoteEl = remoteVideoRef.current;
-        remoteEl.playsInline = true;
-        remoteEl.setAttribute('playsinline', '');
-        if (remoteEl.srcObject !== remoteStream) {
-          remoteEl.srcObject = remoteStream;
-        }
-        remoteEl.play?.().catch((playErr) => {
-          if (playErr?.name === 'AbortError') return;
-          console.warn('[PhotoBooth/WebRTC] Unmuted remote play blocked, falling back to muted video:', playErr);
-          remoteEl.muted = true;
-          remoteEl.setAttribute('muted', '');
-          setRemoteAudioMuted(true);
-          remoteEl.play?.().catch(() => {});
-        });
-      }
-      setErrorMsg('');
-      setStatus('connected');
-      soundCallbacksRef.current.onChimeSound?.(659.25);
-    };
-
-    const monitorPeerConnection = (call) => {
-      const pc = call?.peerConnection;
-      if (!pc || pc.__ttwkMonitored) return;
-      pc.__ttwkMonitored = true;
-      const seenCandidates = new Set();
-
-      const syncStates = () => {
-        if (disposed || callRef.current !== call) return;
-        const ice = pc.iceConnectionState || 'new';
-        const conn = pc.connectionState || 'new';
-        const hasRemoteAnswer = Boolean(pc.currentRemoteDescription);
-        console.info(`[PhotoBooth/WebRTC] ICE=${ice}, PC=${conn}`);
-        setPeerDebug((prev) => ({
-          ...prev,
-          iceState: ice,
-          pcState: conn,
-        }));
-
-        // Host answered and ICE negotiation has started — stop awaiting-answer retries
-        if ((ice !== 'new' || hasRemoteAnswer) && retryTimer) {
-          window.clearTimeout(retryTimer);
-          retryTimer = null;
-        }
-
-        if (ice === 'failed' || conn === 'failed') {
-          const natMsg =
-            'Cross-network P2P stalled (ICE failed). Try Reconnect peer or switch to Solo / Dual-Snapshot Mode.';
-          setPeerDebug((prev) => ({
-            ...prev,
-            peerStatus: 'ice-failed',
-            error: `ICE=${ice} / PC=${conn}`,
-          }));
-          setErrorMsg(natMsg);
-        } else if (ice === 'disconnected') {
-          setPeerDebug((prev) => ({
-            ...prev,
-            peerStatus: 'ice-disconnected',
-            error: 'ICE disconnected — waiting for recovery',
-          }));
-        } else if (ice === 'connected' || ice === 'completed') {
-          setPeerDebug((prev) => ({
-            ...prev,
-            peerStatus: prev.remoteStreamReceived ? 'connected' : 'ice-connected',
-            error: '',
-          }));
-          setErrorMsg('');
-        }
-      };
-
-      const onCandidate = (ev) => {
-        if (disposed || callRef.current !== call) return;
-        if (!ev.candidate) {
-          console.info(
-            `[PhotoBooth/WebRTC] ICE gathering complete; candidates: ${Array.from(seenCandidates).join(',') || 'none'}`
-          );
-          return;
-        }
-        const typeMatch = / typ (\w+)/.exec(ev.candidate.candidate || '');
-        const candType = ev.candidate.type || (typeMatch ? typeMatch[1] : '');
-        if (candType && !seenCandidates.has(candType)) {
-          seenCandidates.add(candType);
-          setPeerDebug((prev) => ({
-            ...prev,
-            candidateTypes: Array.from(seenCandidates).join(','),
-          }));
-        }
-      };
-
-      pc.addEventListener('iceconnectionstatechange', syncStates);
-      pc.addEventListener('connectionstatechange', syncStates);
-      pc.addEventListener('signalingstatechange', syncStates);
-      pc.addEventListener('icecandidate', onCandidate);
-      pcListeners.push(
-        { pc, event: 'iceconnectionstatechange', fn: syncStates },
-        { pc, event: 'connectionstatechange', fn: syncStates },
-        { pc, event: 'signalingstatechange', fn: syncStates },
-        { pc, event: 'icecandidate', fn: onCandidate }
-      );
-      syncStates();
-    };
-
-    const attachCallHandlers = (call, directionLabel) => {
-      cleanupPcListeners();
-      const prevCall = callRef.current;
-      callRef.current = call;
-      if (prevCall && prevCall !== call) {
-        try {
-          prevCall.close();
-        } catch {
-          // ignore close errors on replaced call
-        }
-      }
-      monitorPeerConnection(call);
-
-      if (iceStuckTimer) window.clearTimeout(iceStuckTimer);
-      iceStuckTimer = window.setTimeout(() => {
-        if (disposed || callRef.current !== call || remoteStreamRef.current) return;
-        const iceNow = call.peerConnection?.iceConnectionState || 'new';
-        const pcNow = call.peerConnection?.connectionState || 'new';
-        const stuckMsg = `P2P negotiation is taking longer than usual (ICE: ${iceNow}, PC: ${pcNow}). You can keep waiting or use Solo / Dual-Snapshot Mode below.`;
-        console.warn('[PhotoBooth/WebRTC]', stuckMsg);
-        setPeerDebug((prev) => ({
-          ...prev,
-          iceState: iceNow,
-          pcState: pcNow,
-          error: prev.error || `Negotiation slow (ICE=${iceNow})`,
-        }));
-      }, 12000);
-
-      call.on('stream', (stream) => {
-        if (disposed || callRef.current !== call) return;
-        console.info(`[PhotoBooth/PeerJS] Received remote stream via ${directionLabel}`);
-        attachRemoteStream(stream);
-      });
-
-      call.on('iceStateChanged', (iceState) => {
-        if (disposed || callRef.current !== call) return;
-        monitorPeerConnection(call);
-        setPeerDebug((prev) => ({ ...prev, iceState }));
-      });
-
-      call.on('close', () => {
-        if (disposed || callRef.current !== call) return;
-        console.info('[PhotoBooth/PeerJS] Call closed');
-        clearCallTimers();
-        remoteStreamRef.current = null;
-        setRemoteAudioMuted(false);
-        setStatus(role === 'guest' ? 'connecting' : 'waiting');
-        setPeerDebug((prev) => ({
-          ...prev,
-          peerStatus: 'closed',
-          remoteStreamReceived: false,
-          remoteWidth: 0,
-          remoteHeight: 0,
-        }));
-        if (role === 'guest' && !disposed) {
-          retryTimer = window.setTimeout(callHostRoom, 3000);
-        }
-      });
-
-      call.on('error', (callErr) => {
-        if (disposed || callRef.current !== call) return;
-        const msg = callErr?.message || callErr?.type || 'Call error';
-        console.error('[PhotoBooth/PeerJS] Call error:', callErr);
-        setPeerDebug((prev) => ({
-          ...prev,
-          peerStatus: 'call-error',
-          error: msg,
-        }));
-        setErrorMsg(`WebRTC call error: ${msg}`);
-      });
-    };
-
-    function callHostRoom() {
-      if (disposed || peer.destroyed || !localStreamRef.current) return;
-      if (peer.disconnected) {
-        try {
-          peer.reconnect();
-        } catch {
-          // error handler will surface
-        }
-        return;
-      }
-
-      clearCallTimers();
-      setStatus('connecting');
-      setPeerDebug((prev) => ({
-        ...prev,
-        peerStatus: `calling ${roomCode}`,
-        iceState: 'new',
-        pcState: 'new',
-        error: '',
-      }));
-      console.info(`[PhotoBooth/PeerJS] Calling host room ${roomCode}`);
-      const call = peer.call(roomCode, localStreamRef.current);
-      if (!call) {
-        setPeerDebug((prev) => ({
-          ...prev,
-          peerStatus: 'call-failed',
-          error: 'peer.call() returned null',
-        }));
-        retryTimer = window.setTimeout(callHostRoom, 3000);
-        return;
-      }
-      attachCallHandlers(call, 'outgoing');
-
-      // Retry every 3s if host hasn't answered yet instead of stalling on ICE=new
-      retryTimer = window.setTimeout(() => {
-        if (disposed || callRef.current !== call || remoteStreamRef.current) return;
-        const pc = call.peerConnection;
-        const iceNow = pc?.iceConnectionState || 'new';
-        const hasRemoteAnswer = Boolean(pc?.currentRemoteDescription);
-        if (iceNow === 'new' && !hasRemoteAnswer) {
-          console.info(
-            `[PhotoBooth/PeerJS] Host ${roomCode} hasn't answered yet (ICE=${iceNow}) — retrying call`
-          );
-          callHostRoom();
-        }
-      }, 3000);
-    }
-
-    peer.on('open', (assignedId) => {
-      if (disposed) return;
-      hostUnavailableRetriesRef.current = 0;
-      setHostIdConflict(false);
-      console.info(`[PhotoBooth/PeerJS] Signaling open as ${assignedId} (role=${role})`);
-      setPeerDebug((prev) => ({
-        ...prev,
-        peerId: assignedId,
-        peerStatus: role === 'guest' ? 'open-calling' : 'open-waiting',
-        error: '',
-      }));
-      if (role === 'guest' && roomCode) {
-        callHostRoom();
-      } else {
+      const presenceState = channel.presenceState();
+      const otherKeys = Object.keys(presenceState).filter((key) => key !== clientId);
+      if (otherKeys.length > 0) {
+        const wasConnected = statusRef.current === 'connected';
+        setStatus('connected');
         setErrorMsg('');
-        setStatus('waiting');
-      }
-    });
-
-    peer.on('call', (incomingCall) => {
-      if (disposed) return;
-      console.info(`[PhotoBooth/PeerJS] Answering incoming call from ${incomingCall.peer}`);
-      setPeerDebug((prev) => ({
-        ...prev,
-        peerStatus: 'answering',
-        error: '',
-      }));
-      incomingCall.answer(localStreamRef.current);
-      attachCallHandlers(incomingCall, 'incoming');
-    });
-
-    peer.on('disconnected', () => {
-      if (disposed || peer.destroyed) return;
-      console.warn('[PhotoBooth/PeerJS] Signaling server disconnected; attempting reconnect');
-      setPeerDebug((prev) => ({
-        ...prev,
-        peerStatus: 'signaling-disconnected',
-        error: 'Signaling server disconnected — reconnecting…',
-      }));
-      try {
-        peer.reconnect();
-      } catch {
-        // peer.on('error') will report if reconnect fails
-      }
-    });
-
-    peer.on('error', (err) => {
-      if (disposed) return;
-      const errDetail = `${err?.type || 'peer-error'}: ${err?.message || 'Unknown PeerJS error'}`;
-      console.error('[PhotoBooth/PeerJS] Error:', err);
-      if (err.type === 'unavailable-id') {
-        if (role === 'host' && hostUnavailableRetriesRef.current < 3) {
-          hostUnavailableRetriesRef.current += 1;
-          setPeerDebug((prev) => ({
-            ...prev,
-            peerStatus: `host-id-busy (retry ${hostUnavailableRetriesRef.current}/3)`,
-            error: `Room ${roomCode} busy — retrying host registration…`,
-          }));
-          if (retryTimer) window.clearTimeout(retryTimer);
-          retryTimer = window.setTimeout(() => {
-            if (!disposed) setPeerRetryTick((n) => n + 1);
-          }, 2500);
-        } else {
-          setHostIdConflict(true);
-          setPeerDebug((prev) => ({
-            ...prev,
-            peerStatus: 'unavailable-id',
-            error: `Room ${roomCode} is already registered on signaling`,
-          }));
-          setErrorMsg(`Room ${roomCode} is already active in another window.`);
-        }
-      } else if (err.type === 'peer-unavailable') {
-        setPeerDebug((prev) => ({
-          ...prev,
-          peerStatus: 'peer-unavailable',
-          error: `Host ${roomCode} not ready yet (retrying every 3s)`,
-        }));
-        if (role === 'guest' && !disposed && !remoteStreamRef.current) {
-          if (retryTimer) window.clearTimeout(retryTimer);
-          retryTimer = window.setTimeout(callHostRoom, 3000);
+        if (!wasConnected) {
+          soundCallbacksRef.current.onChimeSound?.(659.25);
         }
       } else {
-        setPeerDebug((prev) => ({
-          ...prev,
-          peerStatus: `error (${err.type || 'unknown'})`,
-          error: errDetail,
-        }));
-        setErrorMsg(
-          err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error'
-            ? `Signaling connection interrupted (${err.type}). Check your network or click Reconnect peer.`
-            : `PeerJS error (${errDetail}).`
-        );
+        setRemoteFrameUrl(null);
+        setStatus(roleRef.current === 'guest' ? 'connecting' : 'waiting');
+      }
+    });
+
+    channel.on('broadcast', { event: 'frame' }, ({ payload }) => {
+      if (disposed || !payload?.frame || payload.senderId === clientId) return;
+      setRemoteFrameUrl(payload.frame);
+    });
+
+    channel.on('broadcast', { event: 'filter' }, ({ payload }) => {
+      if (disposed || !payload?.filterId || payload.senderId === clientId) return;
+      setActiveFilter(payload.filterId);
+    });
+
+    channel.on('broadcast', { event: 'shutter' }, ({ payload }) => {
+      if (disposed || payload?.senderId === clientId) return;
+      if (!soloModeRef.current && countdownRef.current === null) {
+        startCountdownLocalRef.current?.();
+      }
+    });
+
+    channel.subscribe(async (subStatus) => {
+      if (disposed) return;
+      if (subStatus === 'SUBSCRIBED') {
+        channelSubscribedRef.current = true;
+        try {
+          await channel.track({
+            person: localPersonRef.current,
+            joinedAt: Date.now(),
+          });
+        } catch (trackErr) {
+          console.warn('[PhotoBooth/Supabase] Presence track failed:', trackErr);
+        }
+      } else if (subStatus === 'CHANNEL_ERROR' || subStatus === 'TIMED_OUT') {
+        channelSubscribedRef.current = false;
+        setErrorMsg('Realtime booth connection interrupted. Retrying…');
       }
     });
 
     return () => {
       disposed = true;
-      clearCallTimers();
-      if (keepaliveTimer) window.clearInterval(keepaliveTimer);
-      cleanupPcListeners();
-      callRef.current?.close();
-      callRef.current = null;
-      peer.destroy();
+      channelSubscribedRef.current = false;
+      if (channelRef.current === channel) {
+        channelRef.current = null;
+      }
+      supabase.removeChannel(channel);
     };
-  }, [active, mediaReady, role, roomCode, peerRetryTick]);
+  }, [active, roomCode]);
+
+  // Update Presence metadata if user toggles between Maliha / Faysal while subscribed
+  useEffect(() => {
+    if (!channelRef.current || !channelSubscribedRef.current) return;
+    channelRef.current
+      .track({
+        person: localPerson,
+        joinedAt: Date.now(),
+      })
+      .catch(() => {});
+  }, [localPerson]);
+
+  // Broadcast local video frames at ~12 fps over Supabase Realtime
+  useEffect(() => {
+    if (!active || !mediaReady) return undefined;
+
+    if (!offscreenCanvasRef.current) {
+      const canvas = document.createElement('canvas');
+      canvas.width = FRAME_WIDTH;
+      canvas.height = FRAME_HEIGHT;
+      offscreenCanvasRef.current = canvas;
+    }
+
+    const intervalId = window.setInterval(() => {
+      const channel = channelRef.current;
+      const video = localVideoRef.current;
+      const canvas = offscreenCanvasRef.current;
+      if (
+        !channel ||
+        !channelSubscribedRef.current ||
+        camPausedRef.current ||
+        !video ||
+        video.readyState < 2 ||
+        !canvas
+      ) {
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      drawMirroredVideo(ctx, video, 0, 0, FRAME_WIDTH, FRAME_HEIGHT);
+      const frame = canvas.toDataURL('image/jpeg', FRAME_JPEG_QUALITY);
+      channel.send({
+        type: 'broadcast',
+        event: 'frame',
+        payload: {
+          frame,
+          senderId: clientIdRef.current,
+        },
+      });
+    }, FRAME_INTERVAL_MS);
+
+    return () => window.clearInterval(intervalId);
+  }, [active, mediaReady]);
 
   const handleCopyInvite = async () => {
     const inviteUrl = `${window.location.origin}${window.location.pathname}#booth?room=${encodeURIComponent(roomCode)}&to=${encodeURIComponent(remotePerson)}`;
@@ -1072,13 +690,6 @@ export function PhotoBooth({
     } catch {
       window.prompt('Copy invite link:', inviteUrl);
     }
-  };
-
-  const toggleMute = () => {
-    const track = localStreamRef.current?.getAudioTracks()[0];
-    if (!track) return;
-    track.enabled = !track.enabled;
-    setMicMuted(!track.enabled);
   };
 
   const toggleCamera = () => {
@@ -1172,6 +783,12 @@ export function PhotoBooth({
 
         if (panel.canvasSource) {
           ctx.drawImage(panel.canvasSource, dx, dy, w, h);
+        } else if (panel.imageSource) {
+          if (panel.imageSource.complete && panel.imageSource.naturalWidth > 0) {
+            ctx.drawImage(panel.imageSource, dx, dy, w, h);
+          } else {
+            drawMirroredVideo(ctx, null, dx, dy, w, h);
+          }
         } else {
           drawMirroredVideo(ctx, panel.videoSource, dx, dy, w, h);
         }
@@ -1238,7 +855,7 @@ export function PhotoBooth({
         funnyNote: localNotes.funnyNote,
       },
       {
-        videoSource: remoteVideoRef.current,
+        imageSource: remoteImgRef.current,
         label: remotePerson,
         doodleNote: remoteNotes.doodleNote,
         funnyNote: remoteNotes.funnyNote,
@@ -1301,31 +918,57 @@ export function PhotoBooth({
     }
   };
 
-  const handleStartCountdown = () => {
-    if (countdown !== null) return;
+  const startCountdownLocal = useCallback(() => {
+    if (countdownRef.current !== null) return;
     setCountdown(3);
-    onChimeSound?.(523.25);
+    soundCallbacksRef.current.onChimeSound?.(523.25);
 
     const t1 = window.setTimeout(() => {
       setCountdown(2);
-      onChimeSound?.(587.33);
+      soundCallbacksRef.current.onChimeSound?.(587.33);
     }, 900);
 
     const t2 = window.setTimeout(() => {
       setCountdown(1);
-      onChimeSound?.(659.25);
+      soundCallbacksRef.current.onChimeSound?.(659.25);
     }, 1800);
 
     const t3 = window.setTimeout(() => {
       setCountdown(null);
       setFlashActive(true);
-      onPaperSound?.();
+      soundCallbacksRef.current.onPaperSound?.();
       captureActionRef.current?.();
       const t4 = window.setTimeout(() => setFlashActive(false), 320);
       timersRef.current.push(t4);
     }, 2700);
 
     timersRef.current.push(t1, t2, t3);
+  }, []);
+
+  startCountdownLocalRef.current = startCountdownLocal;
+
+  const handleStartCountdown = () => {
+    if (countdown !== null) return;
+    if (!soloMode && channelRef.current && channelSubscribedRef.current) {
+      channelRef.current.send({
+        type: 'broadcast',
+        event: 'shutter',
+        payload: { senderId: clientIdRef.current },
+      });
+    }
+    startCountdownLocal();
+  };
+
+  const handleSelectFilter = (filterId) => {
+    setActiveFilter(filterId);
+    onPaperSound?.();
+    if (channelRef.current && channelSubscribedRef.current) {
+      channelRef.current.send({
+        type: 'broadcast',
+        event: 'filter',
+        payload: { filterId, senderId: clientIdRef.current },
+      });
+    }
   };
 
   const currentOverlay = getBoothFilter(activeFilter).overlay;
@@ -1373,7 +1016,7 @@ export function PhotoBooth({
           <span className="booth-status-pill" data-status={status}>
             <span className="booth-status-dot" aria-hidden="true" />
             {status === 'connected'
-              ? `Connected with ${remotePerson}`
+              ? 'Both cameras connected'
               : status === 'connecting'
                 ? `Connecting to ${roomCode}…`
                 : `Room ${roomCode} · Waiting for ${remotePerson}`}
@@ -1405,15 +1048,6 @@ export function PhotoBooth({
         </div>
 
         <div className="booth-room-actions">
-          <button
-            type="button"
-            className="booth-conn-info-toggle"
-            aria-expanded={showConnectionInfo}
-            onClick={() => setShowConnectionInfo((v) => !v)}
-          >
-            {showConnectionInfo ? 'Hide connection info' : 'Connection info'}
-          </button>
-
           {!showJoinForm ? (
             <button
               type="button"
@@ -1463,128 +1097,9 @@ export function PhotoBooth({
         </div>
       </div>
 
-      {remoteAudioMuted && status === 'connected' && !soloMode && (
-        <div className="booth-inline-banner">
-          <span>Partner audio was muted by browser autoplay policy.</span>
-          <button
-            type="button"
-            className="btn-editorial-quiet"
-            onClick={() => {
-              if (remoteVideoRef.current) {
-                remoteVideoRef.current.muted = false;
-                remoteVideoRef.current.removeAttribute('muted');
-                remoteVideoRef.current.play?.().catch(() => {});
-              }
-              setRemoteAudioMuted(false);
-            }}
-          >
-            Unmute partner audio
-          </button>
-        </div>
-      )}
-
-      {(errorMsg || mediaDebug.error || hostIdConflict) && (
+      {(errorMsg || localError) && (
         <div className="booth-error-note" role="alert">
-          <span>{mediaDebug.error ? `Local camera: ${mediaDebug.error}` : errorMsg}</span>
-          {hostIdConflict && (
-            <div className="booth-error-actions">
-              <button
-                type="button"
-                className="booth-debug-btn"
-                onClick={() => {
-                  const freshCode = generateRoomCode();
-                  setHostIdConflict(false);
-                  setErrorMsg('');
-                  setRoomCode(freshCode);
-                  setRole('host');
-                  onPaperSound?.();
-                }}
-              >
-                Create new room
-              </button>
-              <button
-                type="button"
-                className="booth-debug-btn"
-                onClick={() => {
-                  setHostIdConflict(false);
-                  setErrorMsg('');
-                  setRole('guest');
-                  setStatus('connecting');
-                  onPaperSound?.();
-                }}
-              >
-                Join {roomCode} as guest
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {showConnectionInfo && (
-        <div className="booth-debug-readout" aria-live="polite">
-          <div className="booth-debug-row">
-            <span>
-              <strong>Local stream:</strong> active={String(mediaReady && mediaDebug.hasStream)}
-            </span>
-            <span>
-              <strong>video:</strong> {mediaDebug.videoWidth}×{mediaDebug.videoHeight} (rs:{mediaDebug.readyState}, paused:{String(mediaDebug.paused)}, track:{mediaDebug.trackState})
-            </span>
-            {mediaDebug.error && (
-              <span className="booth-debug-err">
-                <strong>local err:</strong> {mediaDebug.error}
-              </span>
-            )}
-          </div>
-          <div className="booth-debug-row">
-            <span>
-              <strong>PeerJS:</strong> role={role}, status={peerDebug.peerStatus}, ice={peerDebug.iceState}, pc={peerDebug.pcState}
-            </span>
-            <span>
-              <strong>cands:</strong> {peerDebug.candidateTypes || 'none'}
-            </span>
-            <span>
-              <strong>Remote stream:</strong> {String(peerDebug.remoteStreamReceived)} ({peerDebug.remoteWidth}×{peerDebug.remoteHeight})
-            </span>
-            {peerDebug.error && (
-              <span className="booth-debug-err">
-                <strong>peer err:</strong> {peerDebug.error}
-              </span>
-            )}
-          </div>
-          <div className="booth-debug-actions">
-            <button
-              type="button"
-              className="booth-debug-btn"
-              onClick={() => setLocalRetryTick((n) => n + 1)}
-            >
-              Retry camera
-            </button>
-            {mediaReady && (
-              <button
-                type="button"
-                className="booth-debug-btn"
-                onClick={() => setPeerRetryTick((n) => n + 1)}
-              >
-                Reconnect peer
-              </button>
-            )}
-            {remoteAudioMuted && (
-              <button
-                type="button"
-                className="booth-debug-btn"
-                onClick={() => {
-                  if (remoteVideoRef.current) {
-                    remoteVideoRef.current.muted = false;
-                    remoteVideoRef.current.removeAttribute('muted');
-                    remoteVideoRef.current.play?.().catch(() => {});
-                  }
-                  setRemoteAudioMuted(false);
-                }}
-              >
-                Unmute partner audio
-              </button>
-            )}
-          </div>
+          <span>{localError ? `Local camera: ${localError}` : errorMsg}</span>
         </div>
       )}
 
@@ -1652,21 +1167,15 @@ export function PhotoBooth({
                   onCanPlay={(e) => {
                     if (e.currentTarget.paused) {
                       ensureVideoPlays(e.currentTarget, localStreamRef.current);
-                    } else {
-                      syncLocalVideoMetrics(e.currentTarget);
                     }
                   }}
-                  onPlaying={(e) => syncLocalVideoMetrics(e.currentTarget)}
-                  onResize={(e) => syncLocalVideoMetrics(e.currentTarget)}
-                  onPause={(e) => syncLocalVideoMetrics(e.currentTarget)}
                   onError={(e) => {
                     const vErr = e.currentTarget.error;
-                    setMediaDebug((prev) => ({
-                      ...prev,
-                      error: vErr
+                    setLocalError(
+                      vErr
                         ? `VideoError(${vErr.code}): ${vErr.message || 'playback failed'}`
-                        : 'VideoElementError',
-                    }));
+                        : 'VideoElementError'
+                    );
                   }}
                 />
               )}
@@ -1675,7 +1184,7 @@ export function PhotoBooth({
                   <LotusSealIcon size={24} />
                   <p>
                     {localStatus === 'error'
-                      ? mediaDebug.error || 'Camera unavailable.'
+                      ? localError || 'Camera unavailable.'
                       : 'Starting camera…'}
                   </p>
                   {localStatus === 'error' && (
@@ -1738,36 +1247,14 @@ export function PhotoBooth({
                   </>
                 ) : (
                   <>
-                    <video
-                      ref={attachRemoteVideo}
-                      autoPlay
-                      playsInline
-                      className="booth-video mirrored"
-                      onLoadedMetadata={(e) => {
-                        const el = e.currentTarget;
-                        setPeerDebug((prev) => ({
-                          ...prev,
-                          remoteWidth: el.videoWidth || 0,
-                          remoteHeight: el.videoHeight || 0,
-                        }));
-                      }}
-                      onPlaying={(e) => {
-                        const el = e.currentTarget;
-                        setPeerDebug((prev) => ({
-                          ...prev,
-                          remoteWidth: el.videoWidth || 0,
-                          remoteHeight: el.videoHeight || 0,
-                        }));
-                      }}
-                      onResize={(e) => {
-                        const el = e.currentTarget;
-                        setPeerDebug((prev) => ({
-                          ...prev,
-                          remoteWidth: el.videoWidth || 0,
-                          remoteHeight: el.videoHeight || 0,
-                        }));
-                      }}
-                    />
+                    {remoteFrameUrl && (
+                      <img
+                        ref={remoteImgRef}
+                        src={remoteFrameUrl}
+                        alt={`${remotePerson} live camera`}
+                        className="booth-video"
+                      />
+                    )}
 
                     {status === 'connected' && (
                       <BoothFilterOverlay
@@ -1789,7 +1276,7 @@ export function PhotoBooth({
                               } can step into the booth.`
                             : `Connecting to ${remotePerson}…`}
                         </p>
-                        {p2pTimedOut && localStatus === 'ready' && (
+                        {partnerTimedOut && localStatus === 'ready' && (
                           <button
                             type="button"
                             className="btn-editorial-quiet booth-solo-fallback-btn"
@@ -1821,10 +1308,7 @@ export function PhotoBooth({
                   type="button"
                   className={`filter-bubble-btn ${activeFilter === f.id ? 'is-active' : ''}`}
                   aria-pressed={activeFilter === f.id}
-                  onClick={() => {
-                    setActiveFilter(f.id);
-                    onPaperSound?.();
-                  }}
+                  onClick={() => handleSelectFilter(f.id)}
                 >
                   <span className="filter-emoji-badge" aria-hidden="true">
                     {f.icon}
@@ -1846,9 +1330,9 @@ export function PhotoBooth({
             <span className="booth-date-stamp">{SITE_INFO.dateRange}</span>
           </div>
 
-          {!soloMode && p2pTimedOut && status !== 'connected' && localStatus === 'ready' && (
+          {!soloMode && partnerTimedOut && status !== 'connected' && localStatus === 'ready' && (
             <div className="booth-fallback-strip">
-              <span>Still waiting on P2P? Snap with all filters right now:</span>
+              <span>Still waiting on {remotePerson}? Snap with all filters right now:</span>
               <button
                 type="button"
                 className="btn-editorial-quiet"
@@ -1860,14 +1344,6 @@ export function PhotoBooth({
           )}
 
           <div className="booth-controls-row">
-            <button
-              type="button"
-              className="btn-editorial-quiet"
-              onClick={toggleMute}
-              aria-pressed={micMuted}
-            >
-              {micMuted ? 'Unmute mic' : 'Mute mic'}
-            </button>
             <button
               type="button"
               className="btn-editorial-quiet"
@@ -1893,10 +1369,7 @@ export function PhotoBooth({
               <button
                 type="button"
                 className="btn-editorial-quiet"
-                onClick={() => {
-                  setActiveFilter('none');
-                  onPaperSound?.();
-                }}
+                onClick={() => handleSelectFilter('none')}
               >
                 Clear filter
               </button>
