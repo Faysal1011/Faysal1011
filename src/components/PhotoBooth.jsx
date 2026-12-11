@@ -362,14 +362,25 @@ export function PhotoBooth({
     };
   }, []);
 
-  // Re-attach media streams if returning from Captured Preview ("Retake photo")
+  // Callback ref so localStreamRef.current is always attached & playing when <video> mounts/re-mounts
+  const attachLocalVideo = useCallback((node) => {
+    localVideoRef.current = node;
+    if (node && localStreamRef.current) {
+      if (node.srcObject !== localStreamRef.current) {
+        node.srcObject = localStreamRef.current;
+      }
+      node.play?.().catch(() => {});
+    }
+  }, []);
+
+  // Re-attach remote stream if returning from Captured Preview ("Retake photo")
   useEffect(() => {
     if (capturedUrl) return;
-    if (localVideoRef.current && localStreamRef.current) {
-      localVideoRef.current.srcObject = localStreamRef.current;
-    }
     if (remoteVideoRef.current && remoteStreamRef.current) {
-      remoteVideoRef.current.srcObject = remoteStreamRef.current;
+      if (remoteVideoRef.current.srcObject !== remoteStreamRef.current) {
+        remoteVideoRef.current.srcObject = remoteStreamRef.current;
+      }
+      remoteVideoRef.current.play?.().catch(() => {});
     }
   }, [capturedUrl]);
 
@@ -389,10 +400,19 @@ export function PhotoBooth({
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 1280 } },
-          audio: true,
-        });
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user' },
+            audio: true,
+          });
+        } catch {
+          if (!isMounted) return;
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          });
+        }
         if (!isMounted) {
           stream.getTracks().forEach((t) => t.stop());
           return;
@@ -400,14 +420,16 @@ export function PhotoBooth({
         localStreamRef.current = stream;
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = stream;
+          localVideoRef.current.play?.().catch(() => {});
         }
         setMediaReady(true);
         setStatus(initialInviteCode.current ? 'connecting' : 'waiting');
-      } catch {
+      } catch (err) {
         if (!isMounted) return;
         setStatus('error');
+        const errName = err?.name ? ` (${err.name})` : '';
         setErrorMsg(
-          'Camera or microphone permission was blocked. Please allow access and reload.'
+          `Camera or microphone access failed${errName}. Please allow access and reload.`
         );
       }
     }
@@ -828,7 +850,7 @@ export function PhotoBooth({
             {/* Local Feed */}
             <div className="booth-feed-slot">
               <video
-                ref={localVideoRef}
+                ref={attachLocalVideo}
                 autoPlay
                 playsInline
                 muted
