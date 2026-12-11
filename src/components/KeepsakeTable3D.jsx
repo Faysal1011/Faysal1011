@@ -91,7 +91,11 @@ export default function KeepsakeTable3D({
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(container.clientWidth || 560, container.clientHeight || 480);
+    renderer.setSize(
+      container.clientWidth || 560,
+      container.clientHeight || 480,
+      false
+    );
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -168,10 +172,18 @@ export default function KeepsakeTable3D({
 
     function loadPhotoTexture(url) {
       pendingTextures += 1;
-      const tex = loader.load(url, () => {
-        pendingTextures = Math.max(0, pendingTextures - 1);
-        scheduleRender();
-      });
+      const tex = loader.load(
+        url,
+        () => {
+          pendingTextures = Math.max(0, pendingTextures - 1);
+          scheduleRender();
+        },
+        undefined,
+        () => {
+          pendingTextures = Math.max(0, pendingTextures - 1);
+          scheduleRender();
+        }
+      );
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 4;
       disposables.push(tex);
@@ -479,7 +491,7 @@ export default function KeepsakeTable3D({
       const h = container.clientHeight || 480;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
       scheduleRender();
     };
     const resizeObserver = new ResizeObserver(handleResize);

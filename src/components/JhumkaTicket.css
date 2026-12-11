@@ -58,6 +58,8 @@
   -webkit-mask-image: radial-gradient(circle at 0 50%, transparent 10px, black 11px),
     radial-gradient(circle at 100% 50%, transparent 10px, black 11px);
   -webkit-mask-composite: destination-in;
+  mask-image: radial-gradient(circle at 0 50%, transparent 10px, black 11px),
+    radial-gradient(circle at 100% 50%, transparent 10px, black 11px);
   mask-composite: intersect;
 }
 
