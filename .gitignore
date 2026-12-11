@@ -4,4 +4,6 @@ dist/
 .env.*
 !.env.example
 /public/assets/personal/
+/teaser/assets/
+/teaser/*.mp4
 .DS_Store

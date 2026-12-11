@@ -1,30 +1,50 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  LETTER_CLOSING,
-  LETTER_PARAGRAPHS,
-  LETTER_SIGNATURE,
-  LETTER_TITLE,
-} from '../data/letter';
+  LETTER_CONTENT,
+  SITE_INFO,
+} from '../data/personalContent';
 import {
   AlpanaCorner,
   BotanicalDividerIcon,
-  LotusSealIcon,
 } from './Botanicals';
+import JhumkaTicket from './JhumkaTicket';
+import PicturePuzzle from './PicturePuzzle';
+import CassettePlayer from './CassettePlayer';
+import { SwanLotusEnvelope } from './SwanLotusEnvelope';
 
-export function CorrespondenceRoom({ onBackToIndex, onPlayChime }) {
+export function CorrespondenceRoom({
+  onBackToBook,
+  onOpenBooth,
+  onPaperSound,
+  onChimeSound,
+}) {
   // 'sealed' | 'opening' | 'open'
   const [phase, setPhase] = useState('sealed');
+  const [puzzleSolved, setPuzzleSolved] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('picture_puzzle_solved_2026') === 'true';
+  });
   const timerRef = useRef(null);
+  const letterRef = useRef(null);
+  const envelopeRef = useRef(null);
 
   useEffect(() => {
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      if (timerRef.current) window.clearTimeout(timerRef.current);
     };
   }, []);
 
+  useEffect(() => {
+    if (phase !== 'open' || !letterRef.current) return undefined;
+    const frame = requestAnimationFrame(() => {
+      letterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [phase]);
+
   const handleOpenLetter = () => {
-    if (phase !== 'sealed') return;
-    onPlayChime(659.25);
+    if (phase !== 'sealed' || !puzzleSolved) return;
+    onPaperSound?.();
 
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -32,20 +52,31 @@ export function CorrespondenceRoom({ onBackToIndex, onPlayChime }) {
 
     if (reducedMotion) {
       setPhase('open');
+      onChimeSound?.(659.25);
       return;
     }
 
     setPhase('opening');
-    timerRef.current = setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
       setPhase('open');
-    }, 780);
+      onChimeSound?.(659.25);
+    }, 640);
   };
 
   const handleSealAgain = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
     setPhase('sealed');
-    onPlayChime(440);
+    onPaperSound?.();
   };
+
+  const handlePuzzleSolved = useCallback(() => {
+    setPuzzleSolved(true);
+  }, []);
+
+  const handlePuzzleReset = useCallback(() => {
+    setPuzzleSolved(false);
+    setPhase('sealed');
+  }, []);
 
   const isOpened = phase === 'open';
   const isOpening = phase === 'opening';
@@ -55,67 +86,56 @@ export function CorrespondenceRoom({ onBackToIndex, onPlayChime }) {
       className="correspondence-room"
       aria-labelledby={isOpened ? 'correspondence-title' : 'envelope-heading'}
     >
-      <div className="collection-nav-bar">
-        <button type="button" className="back-link" onClick={onBackToIndex}>
-          ← Back to contents
+      <div className="room-top-bar">
+        <button
+          type="button"
+          className="quiet-back-btn"
+          onClick={onBackToBook}
+        >
+          ← Back to Keepsakes
         </button>
       </div>
 
-      <div className={`envelope-chamber ${isOpening ? 'is-opening' : ''} ${isOpened ? 'is-settled' : ''}`}>
-        <p id="envelope-heading" className="chapter-number">
-          December 11, 2026
+      <PicturePuzzle
+        imageSrc="/assets/personal/close-up-portrait.jpg"
+        onSolved={handlePuzzleSolved}
+        onReset={handlePuzzleReset}
+        onSwapSound={onPaperSound}
+        onChimeSound={onChimeSound}
+      />
+
+      <div
+        ref={envelopeRef}
+        className={`envelope-chamber ${isOpening ? 'is-opening' : ''} ${isOpened ? 'is-settled' : ''}`}
+      >
+        <p id="envelope-heading" className="chapter-numeral">
+          Step 2 · {SITE_INFO.anniversaryLongDate}
         </p>
 
-        <div className="envelope-stage-wrap">
-          <div
-            className={`physical-envelope ${isOpening ? 'is-opening' : ''} ${isOpened ? 'is-open' : ''}`}
-            aria-hidden="true"
-          >
-            {/* Emerging stationery preview */}
-            <div className="envelope-letter-peek">
-              <p className="envelope-letter-peek-title">{LETTER_TITLE}</p>
-              <div className="envelope-letter-peek-lines" />
-              <div className="envelope-letter-peek-lines" />
-              <div className="envelope-letter-peek-lines short" />
-            </div>
-
-            {/* Dimensional folds */}
-            <div className="envelope-pocket">
-              <div className="envelope-fold-left" />
-              <div className="envelope-fold-right" />
-              <div className="envelope-fold-bottom" />
-            </div>
-
-            {/* Address on front pocket */}
-            <div className="envelope-address-block">
-              <span className="envelope-to-label">December 11, 2026</span>
-              <span className="envelope-recipient">For Boka</span>
-            </div>
-
-            {/* Triangular upper flap */}
-            <div className="envelope-flap-wrap">
-              <div className="envelope-flap-triangle" />
-            </div>
-
-            {/* Botanical lotus wax seal */}
-            <div className="envelope-wax-seal">
-              <LotusSealIcon size={32} />
-            </div>
-          </div>
-        </div>
+        <SwanLotusEnvelope
+          phase={phase}
+          canOpen={puzzleSolved}
+          onOpen={handleOpenLetter}
+          recipientLabel={LETTER_CONTENT.recipientLabel}
+          letterExcerpt={LETTER_CONTENT.envelopeExcerpt}
+          sealAriaLabel="Break wax seal and open the letter"
+        />
 
         <div className="envelope-actions">
           {phase === 'sealed' && (
             <>
               <button
                 type="button"
-                className="btn-primary"
+                className="btn-editorial-primary"
                 onClick={handleOpenLetter}
+                disabled={!puzzleSolved}
               >
-                Open the letter
+                {puzzleSolved ? 'Open the letter' : 'Finish the puzzle above first'}
               </button>
               <p className="envelope-hint">
-                Tap to unseal and read.
+                {puzzleSolved
+                  ? 'Tap the wax seal or press the button to open it.'
+                  : 'Once all 16 pieces match, the wax seal will unlock.'}
               </p>
             </>
           )}
@@ -129,50 +149,82 @@ export function CorrespondenceRoom({ onBackToIndex, onPlayChime }) {
           {isOpened && (
             <button
               type="button"
-              className="back-link"
+              className="quiet-back-btn"
               onClick={handleSealAgain}
             >
-              Put letter back in envelope
+              Tuck letter back into envelope
             </button>
           )}
         </div>
       </div>
 
       {isOpened && (
-        <article
-          className="stationery-sheet"
-          aria-labelledby="correspondence-title"
-        >
-          <AlpanaCorner className="stationery-corner stationery-corner-tl" />
-          <AlpanaCorner className="stationery-corner stationery-corner-br" />
+        <>
+          <article
+            ref={letterRef}
+            className="stationery-sheet"
+            aria-labelledby="correspondence-title"
+          >
+            <AlpanaCorner className="stationery-corner stationery-corner-tl" />
+            <AlpanaCorner className="stationery-corner stationery-corner-tr" />
+            <AlpanaCorner className="stationery-corner stationery-corner-bl" />
+            <AlpanaCorner className="stationery-corner stationery-corner-br" />
 
-          <div className="letter-inner">
-            <p className="stationery-dateline">
-              December 11, 2026
-            </p>
+            <div className="letter-inner">
+              <p className="stationery-dateline">{LETTER_CONTENT.dateline}</p>
 
-            <h1 id="correspondence-title" className="letter-heading">
-              {LETTER_TITLE}
-            </h1>
+              <h1 id="correspondence-title" className="letter-heading">
+                {LETTER_CONTENT.title}
+              </h1>
 
-            <div className="letter-body">
-              {LETTER_PARAGRAPHS.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
+              <CassettePlayer
+                onPaperSound={onPaperSound}
+                onChimeSound={onChimeSound}
+              />
+
+              <div className="letter-body">
+                {LETTER_CONTENT.paragraphs.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+
+              <div className="chapter-rule" aria-hidden="true">
+                <BotanicalDividerIcon />
+              </div>
+
+              <div className="letter-signoff">
+                <p className="letter-closing-line">{LETTER_CONTENT.closing}</p>
+                <p className="letter-signoff-signature">
+                  {LETTER_CONTENT.signature}
+                </p>
+              </div>
             </div>
+          </article>
 
-            <div className="alpana-divider" aria-hidden="true">
-              <BotanicalDividerIcon />
-            </div>
+          <JhumkaTicket onPaperSound={onPaperSound} onChimeSound={onChimeSound} />
 
-            <div className="letter-signoff">
-              <p style={{ margin: '0 0 0.35rem' }}>{LETTER_CLOSING}</p>
-              <p className="letter-signoff-signature" style={{ margin: 0 }}>
-                {LETTER_SIGNATURE}
-              </p>
-            </div>
+          <div className="room-next-bridge">
+            <button
+              type="button"
+              className="quiet-back-btn"
+              onClick={onBackToBook}
+            >
+              ← Back to Keepsakes
+            </button>
+            {onOpenBooth && (
+              <button
+                type="button"
+                className="btn-editorial-primary"
+                onClick={() => {
+                  onChimeSound?.(659.25);
+                  onOpenBooth();
+                }}
+              >
+                Step into Photo Booth →
+              </button>
+            )}
           </div>
-        </article>
+        </>
       )}
     </section>
   );

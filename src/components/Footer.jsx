@@ -1,16 +1,20 @@
 import React from 'react';
-import { FyodorMidoriCameo } from './Botanicals';
+import { SITE_INFO } from '../data/personalContent';
+import { AlpanaBorderStrip, FyodorMidoriCameo } from './Botanicals';
 
 export function Footer() {
   return (
     <footer className="site-footer">
+      <div className="alpana-trim-bar">
+        <AlpanaBorderStrip />
+      </div>
       <div className="footer-inner">
         <p className="colophon-note">
-          THE THINGS WE KEPT · Made by Faysal for Maliha · Dec 11, 2025 — Dec 11, 2026
+          {SITE_INFO.title} · For {SITE_INFO.recipientName} · {SITE_INFO.dateRange}
         </p>
-        <div className="footer-specimen-peek" aria-hidden="true">
-          <FyodorMidoriCameo size={34} />
-          <span>Fyodor &amp; Midori are keeping watch on the margins.</span>
+        <div className="footer-colophon-mark" aria-hidden="true">
+          <FyodorMidoriCameo size={38} />
+          <span className="footer-hand-note">Fyodor &amp; Midori</span>
         </div>
       </div>
     </footer>

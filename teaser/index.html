@@ -1,0 +1,141 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Paper Ground","default":"#fcfbf7"},
+    {"id":"color-ink","type":"color","label":"Ink","default":"#1f1e1b"},
+    {"id":"color-accent","type":"color","label":"Terracotta Accent","default":"#a3583f"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Cormorant Garamond';
+        font-style: normal;
+        font-weight: 400;
+        src: url('assets/fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Cormorant Garamond';
+        font-style: normal;
+        font-weight: 500;
+        src: url('assets/fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Cormorant Garamond';
+        font-style: italic;
+        font-weight: 400;
+        src: url('assets/fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Instrument Sans';
+        font-style: normal;
+        font-weight: 400;
+        src: url('assets/fonts/instrument-sans-latin-400-normal.woff2') format('woff2');
+      }
+
+      :root {
+        --color-ground: #fcfbf7;
+        --color-ink: #1f1e1b;
+        --color-accent: #a3583f;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--color-ground);
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: var(--color-ground);
+      }
+
+      .studio-bg {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 26% 24%, #ffffff 0%, #f5f0e6 74%, #efe8d8 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="12"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div class="studio-bg"></div>
+
+      <div
+        id="sunflower"
+        data-composition-id="sunflower"
+        data-composition-src="compositions/sunflower.html"
+        data-start="0"
+        data-duration="3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="lotus-starry"
+        data-composition-id="lotus-starry"
+        data-composition-src="compositions/lotus-starry.html"
+        data-start="3"
+        data-duration="2.8"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="raccoons"
+        data-composition-id="raccoons"
+        data-composition-src="compositions/raccoons.html"
+        data-start="5.8"
+        data-duration="2.6"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <div
+        id="title-card"
+        data-composition-id="title-card"
+        data-composition-src="compositions/title-card.html"
+        data-start="8.4"
+        data-duration="3.6"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

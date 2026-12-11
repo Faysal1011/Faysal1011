@@ -1,0 +1,106 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cormorant Garamond';
+      font-style: normal;
+      font-weight: 400;
+      src: url('assets/fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Cormorant Garamond';
+      font-style: italic;
+      font-weight: 400;
+      src: url('assets/fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Instrument Sans';
+      font-style: normal;
+      font-weight: 400;
+      src: url('assets/fonts/instrument-sans-latin-400-normal.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 108px 200px;
+      gap: 88px;
+      color: #1f1e1b;
+    }
+    .raccoon-mount {
+      background: #fffef9;
+      padding: 18px;
+      border: 1px solid rgba(31, 30, 27, 0.14);
+      box-shadow: 0 22px 48px rgba(31, 30, 27, 0.1);
+    }
+    .raccoon-mount img {
+      display: block;
+      width: 560px;
+      height: 560px;
+      object-fit: cover;
+    }
+    .raccoon-copy {
+      max-width: 620px;
+    }
+    .raccoon-kicker {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #465d46;
+      margin-bottom: 18px;
+    }
+    .raccoon-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 72px;
+      line-height: 1.08;
+      font-weight: 400;
+    }
+    .raccoon-note {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 36px;
+      color: #514d45;
+      margin-top: 20px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="raccoons" data-width="1920" data-height="1080">
+    <div id="raccoon-photo-clip" class="clip" data-start="0" data-duration="2.6" data-track-index="0">
+      <div class="raccoon-mount" id="raccoon-frame">
+        <img src="assets/fyodor-and-midori-keyholders.jpeg" alt="Fyodor and Midori keyholders" />
+      </div>
+    </div>
+
+    <div id="raccoon-text-clip" class="clip" data-start="0.2" data-duration="2.4" data-track-index="1">
+      <div class="raccoon-copy" id="raccoon-copy">
+        <p class="raccoon-kicker">MR. DIY · After Class</p>
+        <h2 class="raccoon-title">Fyodor &amp; Midori</h2>
+        <p class="raccoon-note">Matching ones from after class.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      '#raccoon-frame',
+      { opacity: 0, scale: 0.95 },
+      { opacity: 1, scale: 1, duration: 0.65, ease: 'power4.out' },
+      0
+    );
+    tl.fromTo(
+      '#raccoon-copy',
+      { opacity: 0, filter: 'blur(6px)' },
+      { opacity: 1, filter: 'blur(0px)', duration: 0.6, ease: 'power4.out' },
+      0.22
+    );
+    tl.to(
+      ['#raccoon-frame', '#raccoon-copy'],
+      { opacity: 0, duration: 0.35, ease: 'power2.in' },
+      2.2
+    );
+    window.__timelines['raccoons'] = tl;
+  </script>
+</template>

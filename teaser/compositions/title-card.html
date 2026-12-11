@@ -1,0 +1,112 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cormorant Garamond';
+      font-style: normal;
+      font-weight: 500;
+      src: url('assets/fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Cormorant Garamond';
+      font-style: italic;
+      font-weight: 400;
+      src: url('assets/fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Instrument Sans';
+      font-style: normal;
+      font-weight: 400;
+      src: url('assets/fonts/instrument-sans-latin-400-normal.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 210px;
+      text-align: center;
+      color: #1f1e1b;
+    }
+    .title-dateline {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #8f4730;
+      margin-bottom: 24px;
+    }
+    .main-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 118px;
+      font-weight: 500;
+      line-height: 0.96;
+      letter-spacing: -0.015em;
+    }
+    .main-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 46px;
+      color: #514d45;
+      margin-top: 28px;
+    }
+    .title-divider {
+      margin-top: 34px;
+    }
+    .title-byline {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 28px;
+      color: #514d45;
+      margin-top: 22px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="title-card" data-width="1920" data-height="1080">
+    <div id="title-clip" class="clip" data-start="0" data-duration="3.6" data-track-index="0">
+      <div id="title-lockup">
+        <p class="title-dateline" id="t-date">Dec 11, 2025 — Dec 11, 2026</p>
+        <h1 class="main-title" id="t-head">THE THINGS WE KEPT</h1>
+        <p class="main-subtitle" id="t-sub">A year of little things I don&apos;t want to forget.</p>
+
+        <svg class="title-divider" width="120" height="32" viewBox="0 0 120 32" fill="none">
+          <path id="t-line-l" d="M6 16 H44" stroke="#7a7368" stroke-width="1.4" pathLength="1" />
+          <path id="t-line-r" d="M76 16 H114" stroke="#7a7368" stroke-width="1.4" pathLength="1" />
+          <path d="M46 16 C52 16, 55 8, 60 8 C65 8, 68 16, 74 16 C68 16, 65 24, 60 24 C55 24, 52 16, 46 16 Z" stroke="#526b52" stroke-width="1.4" />
+          <circle cx="60" cy="16" r="2.5" fill="#526b52" />
+        </svg>
+
+        <p class="title-byline" id="t-by">Made by Faysal for Maliha</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      '#t-date',
+      { opacity: 0, filter: 'blur(6px)' },
+      { opacity: 1, filter: 'blur(0px)', duration: 0.45, ease: 'power4.out' },
+      0
+    );
+    tl.fromTo(
+      '#t-head',
+      { opacity: 0, filter: 'blur(8px)' },
+      { opacity: 1, filter: 'blur(0px)', duration: 0.65, ease: 'power4.out' },
+      0.22
+    );
+    tl.fromTo(
+      ['#t-sub', '#t-by'],
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.55, stagger: 0.16, ease: 'power4.out' },
+      0.55
+    );
+    tl.fromTo(
+      ['#t-line-l', '#t-line-r'],
+      { strokeDasharray: 1, strokeDashoffset: 1 },
+      { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' },
+      0.65
+    );
+    window.__timelines['title-card'] = tl;
+  </script>
+</template>

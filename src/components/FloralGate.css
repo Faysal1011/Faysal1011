@@ -1,0 +1,361 @@
+.floral-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #fbf7ec;
+  transition:
+    opacity 750ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 750ms ease;
+}
+
+.floral-gate.is-unlocking {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Watercolor Sky & Clouds */
+.floral-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 253, 245, 0.96), rgba(247, 236, 206, 0.72) 65%, rgba(238, 221, 178, 0.85) 100%);
+}
+
+.watercolor-wash {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(42px);
+  opacity: 0.55;
+}
+
+.watercolor-wash-1 {
+  width: 55vw;
+  height: 55vw;
+  top: -12%;
+  right: 8%;
+  background: radial-gradient(circle, rgba(242, 204, 114, 0.45), transparent 70%);
+}
+
+.watercolor-wash-2 {
+  width: 50vw;
+  height: 50vw;
+  bottom: -14%;
+  left: 10%;
+  background: radial-gradient(circle, rgba(244, 182, 194, 0.28), transparent 70%);
+}
+
+.sky-moon {
+  position: absolute;
+  top: 7%;
+  left: clamp(22%, 34vw, 38%);
+  width: clamp(54px, 7vw, 76px);
+  opacity: 0.88;
+}
+
+.sky-heart {
+  position: absolute;
+  top: 10%;
+  right: clamp(22%, 33vw, 37%);
+  width: clamp(46px, 6vw, 66px);
+  opacity: 0.82;
+}
+
+.sky-cloud {
+  position: absolute;
+  width: clamp(170px, 24vw, 250px);
+  opacity: 0.85;
+}
+
+.sky-cloud-left {
+  bottom: 13%;
+  left: clamp(12%, 23vw, 28%);
+}
+
+.sky-cloud-right {
+  top: 38%;
+  right: clamp(12%, 21vw, 26%);
+}
+
+/* Parting Floral Curtains */
+.floral-curtain {
+  position: absolute;
+  top: -6%;
+  bottom: -6%;
+  width: 62vw;
+  z-index: 4;
+  pointer-events: none;
+  transition: transform 1150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.floral-curtain-left {
+  left: -4%;
+  transform: translateX(0);
+}
+
+.floral-curtain-right {
+  right: -4%;
+  transform: translateX(0);
+}
+
+/* Parted state: frames the edges like Screenshots 2 & 3 */
+.floral-gate.is-parted .floral-curtain-left {
+  transform: translateX(-68%);
+}
+
+.floral-gate.is-parted .floral-curtain-right {
+  transform: translateX(68%);
+}
+
+/* Unlocking state: flowers sweep completely off screen */
+.floral-gate.is-unlocking .floral-curtain-left {
+  transform: translateX(-115%);
+}
+
+.floral-gate.is-unlocking .floral-curtain-right {
+  transform: translateX(115%);
+}
+
+.curtain-flower {
+  position: absolute;
+  filter: drop-shadow(0 6px 14px rgba(85, 62, 24, 0.16));
+}
+
+.flower-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Initial Bouquet Cover Card */
+.curtain-cover-prompt {
+  position: relative;
+  z-index: 8;
+  padding: 1rem;
+  animation: gateFloatIn 500ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.bouquet-open-btn {
+  background: rgba(255, 253, 247, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(197, 155, 39, 0.45);
+  border-radius: 3px;
+  padding: 1.35rem 2rem;
+  box-shadow:
+    0 18px 42px rgba(56, 42, 16, 0.18),
+    inset 0 0 0 4px rgba(255, 253, 247, 0.7),
+    inset 0 0 0 5px rgba(197, 155, 39, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: var(--cursor-pointer, pointer);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.bouquet-open-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 48px rgba(56, 42, 16, 0.24);
+}
+
+.bouquet-open-btn:active {
+  transform: scale(0.97);
+}
+
+.bouquet-open-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--terracotta, #a3583f);
+}
+
+.bouquet-open-title {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.55rem, 4vw, 2.05rem);
+  font-weight: 500;
+  color: var(--ink, #1f1e1b);
+}
+
+.bouquet-open-action {
+  margin-top: 0.35rem;
+  font-family: var(--font-hand, cursive);
+  font-size: 1.2rem;
+  color: var(--sage, #526b52);
+}
+
+/* Center Lock & Keypad */
+.lock-centerpiece {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1rem;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 500ms ease 250ms,
+    transform 500ms cubic-bezier(0.23, 1, 0.32, 1) 250ms;
+}
+
+.floral-gate.is-parted .lock-centerpiece {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.lock-centerpiece.is-shaking {
+  animation: lockShake 420ms ease;
+}
+
+@keyframes lockShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.heart-padlock-wrap {
+  width: 82px;
+  height: 90px;
+  margin-bottom: 0.25rem;
+}
+
+.heart-padlock-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.padlock-shackle {
+  transition: transform 350ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.floral-gate.is-unlocking .padlock-shackle {
+  transform: translateY(-10px);
+}
+
+.lock-dedication {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-hand, cursive);
+  color: #6b5a3e;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  font-size: 1.22rem;
+}
+
+.lock-dedication small {
+  font-size: 0.98rem;
+  color: #8c7a5b;
+}
+
+.passcode-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.passcode-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(130, 114, 86, 0.22);
+  border: 1px solid rgba(130, 114, 86, 0.35);
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.passcode-dot.is-filled {
+  background: #526b52;
+  border-color: #3d523d;
+  transform: scale(1.18);
+}
+
+.passcode-dot.is-error {
+  background: #b84a4a;
+  border-color: #8f3232;
+}
+
+.passcode-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: #7d6e54;
+}
+
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 54px);
+  gap: 0.48rem;
+}
+
+.keypad-btn {
+  height: 44px;
+  background: linear-gradient(180deg, #fcf8ed 0%, #f1e6cf 100%);
+  border: 1px solid rgba(168, 141, 88, 0.42);
+  border-radius: 6px;
+  box-shadow:
+    0 2px 5px rgba(82, 64, 28, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: #4f422b;
+  cursor: var(--cursor-pointer, pointer);
+  transition:
+    transform 110ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.keypad-btn:hover {
+  background: linear-gradient(180deg, #fffdf6 0%, #f5ebd5 100%);
+}
+
+.keypad-btn:active {
+  transform: scale(0.94);
+  box-shadow: 0 1px 2px rgba(82, 64, 28, 0.14);
+}
+
+.keypad-btn-back {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.95rem;
+}
+
+@keyframes gateFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .floral-curtain {
+    width: 72vw;
+  }
+
+  .floral-gate.is-parted .floral-curtain-left {
+    transform: translateX(-78%);
+  }
+
+  .floral-gate.is-parted .floral-curtain-right {
+    transform: translateX(78%);
+  }
+
+  .keypad-grid {
+    grid-template-columns: repeat(3, 50px);
+    gap: 0.42rem;
+  }
+}

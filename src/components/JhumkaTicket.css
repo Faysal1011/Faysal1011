@@ -1,0 +1,320 @@
+.jhumka-ticket-section {
+  text-align: center;
+  padding: 2.75rem 1.25rem 2.25rem;
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--ink, #1f1e1b);
+}
+
+.ticket-eyebrow {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3, #756e63);
+  margin-bottom: 0.4rem;
+}
+
+.ticket-heading {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.75rem, 4.5vw, 2.1rem);
+  font-weight: 600;
+  margin: 0 0 1.85rem;
+  color: var(--ink, #1f1e1b);
+}
+
+.ticket-stack {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  max-width: 480px;
+}
+
+/* Tilted ghost ticket underneath */
+.ticket-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--paper-ivory, #f5f0e6);
+  border: 1px dashed rgba(31, 30, 27, 0.24);
+  border-radius: 3px;
+  transform: rotate(-4deg) translateY(4px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Main Sage Ticket */
+.ticket-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  background-color: var(--sage-wash, #e8efe6);
+  border: 1px solid rgba(82, 107, 82, 0.42);
+  border-radius: 3px;
+  box-shadow: var(--shadow-print, 0 8px 22px rgba(31, 30, 27, 0.085));
+  text-align: left;
+  transition: transform 0.3s var(--ease-out, ease);
+  /* Scalloped punch-hole effect on left and right edges */
+  -webkit-mask-image: radial-gradient(circle at 0 50%, transparent 10px, black 11px),
+    radial-gradient(circle at 100% 50%, transparent 10px, black 11px);
+  -webkit-mask-composite: destination-in;
+  mask-composite: intersect;
+}
+
+.ticket-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Left Vertical "ADMIT TWO" Strip */
+.ticket-left-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.75rem;
+  border-right: 1px solid rgba(44, 40, 35, 0.25);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink, #1f1e1b);
+  user-select: none;
+}
+
+/* Center Details */
+.ticket-body {
+  flex: 1;
+  min-width: 0;
+  padding: 1.35rem 1.2rem;
+  position: relative;
+}
+
+.ticket-kicker {
+  display: block;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sage, #526b52);
+  margin-bottom: 0.25rem;
+}
+
+.ticket-title {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 0.85rem;
+  color: var(--ink, #1f1e1b);
+}
+
+.ticket-sub {
+  display: block;
+  font-family: var(--font-hand, cursive);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--ink-2, #4f4b43);
+  margin-top: 0.15rem;
+}
+
+.ticket-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule, rgba(31, 30, 27, 0.14));
+  margin-bottom: 0.75rem;
+}
+
+.meta-label {
+  display: block;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3, #756e63);
+}
+
+.meta-value {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink, #1f1e1b);
+}
+
+.ticket-handwriting {
+  font-family: var(--font-hand, cursive);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  color: var(--ink, #1f1e1b);
+  margin: 0.15rem 0 0;
+}
+
+/* Redeemed Stamp */
+.ticket-redeemed-stamp {
+  display: inline-block;
+  margin-top: 0.65rem;
+  padding: 0.22rem 0.55rem;
+  border: 1.5px solid var(--alta-red, #9e2a2b);
+  color: var(--alta-red, #9e2a2b);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  border-radius: 2px;
+  transform: rotate(-2deg);
+}
+
+/* Right Tearable Perforated Audio Stub */
+.ticket-stub {
+  position: relative;
+  width: 74px;
+  flex-shrink: 0;
+  background-color: rgba(82, 107, 82, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0.4rem;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  transform-origin: top left;
+}
+
+.stub-perforation {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-left: 2px dashed rgba(44, 40, 35, 0.35);
+}
+
+/* Torn animation state */
+.ticket-stub.stub-torn {
+  transform: translate(10px, 12px) rotate(9deg);
+  box-shadow: var(--shadow-print, 0 8px 18px rgba(31, 30, 27, 0.12));
+  border-radius: 3px;
+}
+
+.stub-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.stub-play-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--ink, #1f1e1b);
+  background: rgba(255, 254, 249, 0.5);
+  color: var(--ink, #1f1e1b);
+  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: var(--cursor-pointer, pointer);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.stub-play-btn:hover {
+  background: var(--ink, #1f1e1b);
+  color: var(--paper-sheet, #fffef9);
+}
+
+/* Vertical Waveform */
+.stub-waveform {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5px;
+  width: 28px;
+  height: 95px;
+  justify-content: center;
+}
+
+.stub-waveform span {
+  display: block;
+  height: 2px !important;
+  background-color: #2c2823;
+  border-radius: 2px;
+  transition: width 0.2s ease;
+}
+
+.stub-waveform span:nth-child(odd) { width: 14px; }
+.stub-waveform span:nth-child(even) { width: 22px; }
+.stub-waveform span:nth-child(3n) { width: 8px; }
+
+.stub-waveform.playing span {
+  animation: wavePulse 0.6s infinite alternate ease-in-out;
+}
+
+@keyframes wavePulse {
+  from { transform: scaleX(0.5); }
+  to { transform: scaleX(1.25); }
+}
+
+.stub-hint {
+  font-family: var(--font-hand, 'Caveat', cursive);
+  font-size: 0.92rem;
+  color: #3d4637;
+  margin-top: 0.35rem;
+}
+
+.stub-tear-btn {
+  background: rgba(255, 254, 249, 0.55);
+  border: 1px dashed rgba(44, 40, 35, 0.35);
+  border-radius: 2px;
+  padding: 0.25rem 0.45rem;
+  min-height: 36px;
+  cursor: var(--cursor-pointer, pointer);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.stub-tear-btn:hover {
+  background: rgba(255, 254, 249, 0.9);
+  border-color: rgba(44, 40, 35, 0.6);
+}
+
+.ticket-audio-status {
+  margin: 0.85rem 0 0;
+  font-size: 0.8rem;
+  color: var(--alta-red, #9e2a2b);
+}
+
+@media (max-width: 480px) {
+  .jhumka-ticket-section {
+    padding: 2.1rem 0.65rem 1.75rem;
+  }
+
+  .ticket-left-tab {
+    padding: 0.75rem 0.48rem;
+    font-size: 0.9rem;
+  }
+
+  .ticket-body {
+    padding: 1.05rem 0.85rem;
+  }
+
+  .ticket-stub {
+    width: 64px;
+    padding: 0.65rem 0.3rem;
+  }
+
+  .ticket-stub.stub-torn {
+    transform: translate(6px, 10px) rotate(7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-card,
+  .ticket-stub {
+    transition: none;
+  }
+  .stub-waveform.playing span {
+    animation: none;
+  }
+}

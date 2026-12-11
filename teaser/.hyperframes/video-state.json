@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "historyId": "604d7b4f-ae4e-4f45-a1d8-b91c6627223f",
+  "currentRevision": "a1d3c56c-562f-48b7-94ab-ecc0fbf6be01",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "41f39587f3f57f27b0752585b841600d7536c80ec39fe29d3c5bd2c051fe8d00",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/41/41f39587f3f57f27b0752585b841600d7536c80ec39fe29d3c5bd2c051fe8d00"
+    },
+    "CLAUDE.md": {
+      "hash": "a51de3a9cf393a2a2b9b1912982cca014ca8f01a6e957fdb073ef1c2a9ade812",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/a5/a51de3a9cf393a2a2b9b1912982cca014ca8f01a6e957fdb073ef1c2a9ade812"
+    },
+    "assets/fonts/cormorant-garamond-latin-400-italic.woff2": {
+      "hash": "e48e58027030df56869b795ca6f19b7012158275f7ad7cde1900b4a0b68d02e2",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/e4/e48e58027030df56869b795ca6f19b7012158275f7ad7cde1900b4a0b68d02e2"
+    },
+    "assets/fonts/cormorant-garamond-latin-400-normal.woff2": {
+      "hash": "8048ac209bec741e1c29cd0cfac5aac1c0c2ba8c3ddbd4a58fa9bd92ef5c63c2",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/80/8048ac209bec741e1c29cd0cfac5aac1c0c2ba8c3ddbd4a58fa9bd92ef5c63c2"
+    },
+    "assets/fonts/cormorant-garamond-latin-500-normal.woff2": {
+      "hash": "8197bf53615ddc8c423f444c7f0eec63b7fa0ba093fcfbec60dfdd28429b0fc8",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/81/8197bf53615ddc8c423f444c7f0eec63b7fa0ba093fcfbec60dfdd28429b0fc8"
+    },
+    "assets/fonts/instrument-sans-latin-400-normal.woff2": {
+      "hash": "9a91efaa3599a6ef01b2f49e9ec670e3a2f39baeef09c73198f1052cf3bb0850",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/9a/9a91efaa3599a6ef01b2f49e9ec670e3a2f39baeef09c73198f1052cf3bb0850"
+    },
+    "assets/fyodor-and-midori-keyholders.jpeg": {
+      "hash": "5563af540895da2cfe0b4f01a2c3065eed06d708a5844fe6c917d5500c35c0d6",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/55/5563af540895da2cfe0b4f01a2c3065eed06d708a5844fe6c917d5500c35c0d6"
+    },
+    "assets/preserved-sunflower.webp": {
+      "hash": "4bb561b3b6c25ff9257ccc0069caf6c15dbccc74d167e0c8938844a5d0cae248",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/4b/4bb561b3b6c25ff9257ccc0069caf6c15dbccc74d167e0c8938844a5d0cae248"
+    },
+    "compositions/lotus-starry.html": {
+      "hash": "77716b4a389d3bcaeb437f5b447895059d78b70e6a0174f8ddc6430c9489f226",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/77/77716b4a389d3bcaeb437f5b447895059d78b70e6a0174f8ddc6430c9489f226"
+    },
+    "compositions/raccoons.html": {
+      "hash": "3d1c50aad8e84f7b71bfbac6730f84195acfe73f8618fd27438e3a6cef2e65c8",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/3d/3d1c50aad8e84f7b71bfbac6730f84195acfe73f8618fd27438e3a6cef2e65c8"
+    },
+    "compositions/sunflower.html": {
+      "hash": "b407f73afdc0c198d3e30172ae26a2c4a1b23b73d9ae90f2d353b37638916461",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/b4/b407f73afdc0c198d3e30172ae26a2c4a1b23b73d9ae90f2d353b37638916461"
+    },
+    "compositions/title-card.html": {
+      "hash": "07fe10479503cb3b4c94864431ab7ff9bb15aef7ec68c298439f43cc21140b77",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/07/07fe10479503cb3b4c94864431ab7ff9bb15aef7ec68c298439f43cc21140b77"
+    },
+    "hyperframes.json": {
+      "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/35/35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
+    },
+    "index.html": {
+      "hash": "0b746c0116d1aac0a734b8e2b008590fa4e2cb1b4b10eed55d3c65942649d002",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/0b/0b746c0116d1aac0a734b8e2b008590fa4e2cb1b4b10eed55d3c65942649d002"
+    },
+    "meta.json": {
+      "hash": "acb3885b5e59d2b177c45c7b4786c0fe2a90882b2420b59ce5a00ee2cf19660e",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/ac/acb3885b5e59d2b177c45c7b4786c0fe2a90882b2420b59ce5a00ee2cf19660e"
+    },
+    "package.json": {
+      "hash": "035a23a9e3471952432975f8e2121ef96d95e679bf90ddfb8e0dd2d96872aefb",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/03/035a23a9e3471952432975f8e2121ef96d95e679bf90ddfb8e0dd2d96872aefb"
+    },
+    "assets/lotus-popup-card.jpg": {
+      "hash": "5d3e4789256d8e2de8c6d70381ba5c4bfb4ab5294ed898acbb6c8c3ee6d8ef14",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/5d/5d3e4789256d8e2de8c6d70381ba5c4bfb4ab5294ed898acbb6c8c3ee6d8ef14"
+    },
+    "assets/starry-night-painting.jpg": {
+      "hash": "6ed8847fc53f3f6b564217052555b866aca6bd55db67a6243584fcd8d80ea277",
+      "content": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/6e/6ed8847fc53f3f6b564217052555b866aca6bd55db67a6243584fcd8d80ea277"
+    }
+  },
+  "revisions": {
+    "fd427f20-0570-4793-a5ab-6df5b018e2e7": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796954628564,
+      "endedAt": 1796954628574,
+      "files": {
+        "assets/lotus-popup-card.jpg": {
+          "before": null,
+          "after": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/5d/5d3e4789256d8e2de8c6d70381ba5c4bfb4ab5294ed898acbb6c8c3ee6d8ef14"
+        },
+        "assets/lotus-popup-card.png": {
+          "before": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/d6/d6fa7462e04649ddd68686e17120cc3d8709b2be0d0a1bd4c9ff25578479e1e9",
+          "after": null
+        },
+        "assets/starry-night-painting.jpg": {
+          "before": null,
+          "after": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/6e/6ed8847fc53f3f6b564217052555b866aca6bd55db67a6243584fcd8d80ea277"
+        },
+        "assets/starry-night-painting.png": {
+          "before": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/1f/1fea7cd4c02f6b7a88cb6949c2a0907dca41bdf3d358057a8fefb2b98b44000c",
+          "after": null
+        },
+        "compositions/lotus-starry.html": {
+          "before": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/e1/e1f683ae9be52cd8598227e43dc493d108e003ca2971ce47c8a750ac54efa0c6",
+          "after": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/77/77716b4a389d3bcaeb437f5b447895059d78b70e6a0174f8ddc6430c9489f226"
+        },
+        "compositions/raccoons.html": {
+          "before": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/f0/f0d5abe04abdd0558d2fe455ce8d1d3f8745a7e1db05f180873c5d01c93da673",
+          "after": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/4b/4b09fcb94eababe12006ac31707fe3d613921a634576bfc5a490d7411f5177b4"
+        },
+        "compositions/sunflower.html": {
+          "before": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/b9/b94998e52d337193b3c46b7382d2cff84ed84a53b2fea79b202163fe96ae698d",
+          "after": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/b4/b407f73afdc0c198d3e30172ae26a2c4a1b23b73d9ae90f2d353b37638916461"
+        },
+        "compositions/title-card.html": {
+          "before": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/58/5849a28fa7f9a1801a0d6f3e0e450012403f3a5c6c7e5b00b68966e49a061ad4",
+          "after": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/07/07fe10479503cb3b4c94864431ab7ff9bb15aef7ec68c298439f43cc21140b77"
+        }
+      }
+    },
+    "a1d3c56c-562f-48b7-94ab-ecc0fbf6be01": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796954688550,
+      "endedAt": 1796954688551,
+      "files": {
+        "compositions/raccoons.html": {
+          "before": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/4b/4b09fcb94eababe12006ac31707fe3d613921a634576bfc5a490d7411f5177b4",
+          "after": "/Users/mdfaysalahmed/.cache/hyperframes/history/604d7b4f-ae4e-4f45-a1d8-b91c6627223f/blobs/3d/3d1c50aad8e84f7b71bfbac6730f84195acfe73f8618fd27438e3a6cef2e65c8"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "a1d3c56c-562f-48b7-94ab-ecc0fbf6be01",
+      "id": "87fe39d7-f5a3-4f31-ac51-6fe6962ab412"
+    },
+    "revisions": {
+      "fd427f20-0570-4793-a5ab-6df5b018e2e7": [
+        {
+          "id": "c07fa262-fb39-415a-893e-3b481e39d0f9",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796954634755,
+          "contentHash": "1e34230c526ee9b14aa3d1d1a4db11b0e06276166b7be908b3a463a5abefeb72",
+          "revision": "fd427f20-0570-4793-a5ab-6df5b018e2e7",
+          "inputFingerprint": "986e1173a061971204734cc0015002f7437714b251e7d6159315083b17417fc6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "91f850c2-998c-4da7-92eb-bb79e4700e58"
+        }
+      ],
+      "a1d3c56c-562f-48b7-94ab-ecc0fbf6be01": [
+        {
+          "id": "87fe39d7-f5a3-4f31-ac51-6fe6962ab412",
+          "scope": "project",
+          "report": "/Users/mdfaysalahmed/Downloads/the-things-we-kept-handoff/teaser/.hyperframes/artifacts/checks/87fe39d7-f5a3-4f31-ac51-6fe6962ab412.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796954693979,
+          "contentHash": "568ef6341e3777c55904394eefe8e32505452921b754561b1cb86527c2cf2d1b",
+          "revision": "a1d3c56c-562f-48b7-94ab-ecc0fbf6be01",
+          "inputFingerprint": "201e729ce54e317c98e554ab82daf8f51c3baa5374b9c10ecf78465a8762f6cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "d7137ce5-c571-4430-8f57-efc816f9c619",
+        "scope": "project",
+        "report": "/Users/mdfaysalahmed/Downloads/the-things-we-kept-handoff/teaser/.hyperframes/artifacts/checks/d7137ce5-c571-4430-8f57-efc816f9c619.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796954515631,
+        "contentHash": "f5f80179e15b5cea5b27ec206c5f3d714e1ffde1c31f0d15396d18ffbd8b0c03",
+        "revision": null,
+        "inputFingerprint": "ea0058a330183e47c5e61fe82666b8f56ddf8784acdcc0b6a09a8d7b123d082b",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {
+      "fd427f20-0570-4793-a5ab-6df5b018e2e7": [
+        {
+          "scope": "full",
+          "id": "64b2fddd-3dbd-4bb2-a0b1-e50b8171e669-0",
+          "time": 0,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796954642294,
+          "contentHash": "97b67172b3f173b9b99e27f1370b0d5525061426fc6f2d5372fc087825b5f918",
+          "revision": "fd427f20-0570-4793-a5ab-6df5b018e2e7",
+          "inputFingerprint": "986e1173a061971204734cc0015002f7437714b251e7d6159315083b17417fc6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "91f850c2-998c-4da7-92eb-bb79e4700e58"
+        },
+        {
+          "scope": "full",
+          "id": "64b2fddd-3dbd-4bb2-a0b1-e50b8171e669-1",
+          "time": 1.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796954642294,
+          "contentHash": "4bc30f8f3c705d8ae7152753132f26fca65a1f77b8d738d213ffc572feeda72d",
+          "revision": "fd427f20-0570-4793-a5ab-6df5b018e2e7",
+          "inputFingerprint": "986e1173a061971204734cc0015002f7437714b251e7d6159315083b17417fc6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "91f850c2-998c-4da7-92eb-bb79e4700e58"
+        },
+        {
+          "scope": "full",
+          "id": "64b2fddd-3dbd-4bb2-a0b1-e50b8171e669-2",
+          "time": 4.2,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796954642294,
+          "contentHash": "279c773b9eae3de9358ab45e399f4c1aaa6ab886671d9c1e535bfd82dd1643cd",
+          "revision": "fd427f20-0570-4793-a5ab-6df5b018e2e7",
+          "inputFingerprint": "986e1173a061971204734cc0015002f7437714b251e7d6159315083b17417fc6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "91f850c2-998c-4da7-92eb-bb79e4700e58"
+        },
+        {
+          "scope": "full",
+          "id": "64b2fddd-3dbd-4bb2-a0b1-e50b8171e669-3",
+          "time": 7,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796954642294,
+          "contentHash": "cf491b67f887b1db38f539603b6bbb4458f54b40b622387e71451c8e9e2e99fd",
+          "revision": "fd427f20-0570-4793-a5ab-6df5b018e2e7",
+          "inputFingerprint": "986e1173a061971204734cc0015002f7437714b251e7d6159315083b17417fc6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "91f850c2-998c-4da7-92eb-bb79e4700e58"
+        },
+        {
+          "scope": "full",
+          "id": "64b2fddd-3dbd-4bb2-a0b1-e50b8171e669-4",
+          "time": 10.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796954642295,
+          "contentHash": "2f36a003e0c64336677b0908ddbd21f1200f09703daf01e8e5be1c22f452c2bc",
+          "revision": "fd427f20-0570-4793-a5ab-6df5b018e2e7",
+          "inputFingerprint": "986e1173a061971204734cc0015002f7437714b251e7d6159315083b17417fc6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "91f850c2-998c-4da7-92eb-bb79e4700e58"
+        },
+        {
+          "scope": "full",
+          "id": "64b2fddd-3dbd-4bb2-a0b1-e50b8171e669-5",
+          "time": 11.75,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796954642295,
+          "contentHash": "2f36a003e0c64336677b0908ddbd21f1200f09703daf01e8e5be1c22f452c2bc",
+          "revision": "fd427f20-0570-4793-a5ab-6df5b018e2e7",
+          "inputFingerprint": "986e1173a061971204734cc0015002f7437714b251e7d6159315083b17417fc6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "91f850c2-998c-4da7-92eb-bb79e4700e58"
+        }
+      ]
+    },
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "91f850c2-998c-4da7-92eb-bb79e4700e58",
+      "completedAt": 1796954907050,
+      "output": "/Users/mdfaysalahmed/Downloads/the-things-we-kept-handoff/teaser/teaser.mp4",
+      "status": "completed",
+      "revision": "a1d3c56c-562f-48b7-94ab-ecc0fbf6be01"
+    },
+    "retainedRevisions": [
+      "a1d3c56c-562f-48b7-94ab-ecc0fbf6be01"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

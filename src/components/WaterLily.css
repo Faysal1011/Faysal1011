@@ -1,0 +1,325 @@
+.lily-specimen-card {
+  position: relative;
+  background-color: var(--paper-sheet, #fffef9);
+  border: 1px solid var(--rule, rgba(31, 30, 27, 0.13));
+  border-radius: 3px;
+  padding: 1.75rem 1.4rem 1.4rem;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  box-shadow: var(--shadow-print, 0 8px 22px rgba(31, 30, 27, 0.08));
+  color: var(--ink, #1f1e1b);
+  overflow: hidden;
+  user-select: none;
+}
+
+.lily-header {
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.lily-specimen-tag {
+  display: block;
+  font-family: var(--font-sans, 'Instrument Sans', sans-serif);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3, #7a7368);
+  margin-bottom: 0.25rem;
+}
+
+.lily-title {
+  font-family: var(--font-hand, 'Caveat', cursive);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--ink, #1f1e1b);
+  margin: 0;
+}
+
+.lily-guide-arrow {
+  position: absolute;
+  top: 4.5rem;
+  right: 3.5rem;
+  width: 110px;
+  height: 80px;
+  color: var(--ink-3, #7a7368);
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.lily-stage {
+  position: relative;
+  height: 290px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+}
+
+/* Plant Area */
+.lily-plant-area {
+  position: relative;
+  width: 240px;
+  height: 270px;
+  transform-origin: bottom center;
+}
+
+.lily-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: filter 1.2s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* Smooth transitions for stems, leaves, and petals */
+.lily-stem-left,
+.lily-stem-right,
+.lily-stem-center,
+.lily-leaf {
+  transition: transform 1.2s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    fill 1.2s ease,
+    opacity 1.2s ease;
+  transform-origin: 130px 220px;
+}
+
+.lily-stem-path,
+.lily-spathe,
+.lily-spadix,
+.lily-spadix-dot {
+  transition: fill 1.2s ease, stroke 1.2s ease, opacity 1.2s ease;
+}
+
+/* Stage 0: Dead / Wilted */
+.is-dead .lily-svg {
+  filter: saturate(0.35) sepia(0.35) brightness(0.92);
+}
+
+.is-dead .lily-stem-center {
+  transform: rotate(-14deg) scaleY(0.86);
+}
+
+.is-dead .lily-stem-left {
+  transform: rotate(-22deg) scaleY(0.88);
+}
+
+.is-dead .lily-stem-right {
+  transform: rotate(22deg) scaleY(0.88);
+}
+
+.is-dead .lily-leaf-left,
+.is-dead .lily-leaf-low-left {
+  transform: rotate(-15deg) scaleY(0.85);
+}
+
+.is-dead .lily-leaf-right,
+.is-dead .lily-leaf-low-right {
+  transform: rotate(15deg) scaleY(0.85);
+}
+
+.is-dead .lily-spathe {
+  fill: #e3dac8;
+  stroke: #b5aa96;
+}
+
+/* Stage 1: First watering */
+.is-reviving-1 .lily-svg {
+  filter: saturate(0.6) sepia(0.2) brightness(0.95);
+}
+
+.is-reviving-1 .lily-stem-center {
+  transform: rotate(-7deg) scaleY(0.93);
+}
+
+.is-reviving-1 .lily-stem-left {
+  transform: rotate(-14deg) scaleY(0.94);
+}
+
+.is-reviving-1 .lily-stem-right {
+  transform: rotate(14deg) scaleY(0.94);
+}
+
+.is-reviving-1 .lily-leaf-left,
+.is-reviving-1 .lily-leaf-low-left {
+  transform: rotate(-8deg) scaleY(0.92);
+}
+
+.is-reviving-1 .lily-leaf-right,
+.is-reviving-1 .lily-leaf-low-right {
+  transform: rotate(8deg) scaleY(0.92);
+}
+
+/* Stage 2: Second watering */
+.is-reviving-2 .lily-svg {
+  filter: saturate(0.85) sepia(0.06) brightness(0.98);
+}
+
+.is-reviving-2 .lily-stem-center {
+  transform: rotate(-2deg) scaleY(0.98);
+}
+
+.is-reviving-2 .lily-stem-left {
+  transform: rotate(-6deg) scaleY(0.98);
+}
+
+.is-reviving-2 .lily-stem-right {
+  transform: rotate(6deg) scaleY(0.98);
+}
+
+.is-reviving-2 .lily-leaf-left,
+.is-reviving-2 .lily-leaf-low-left {
+  transform: rotate(-3deg);
+}
+
+.is-reviving-2 .lily-leaf-right,
+.is-reviving-2 .lily-leaf-low-right {
+  transform: rotate(3deg);
+}
+
+/* Stage 3: Full bloom */
+.is-bloomed .lily-svg {
+  filter: saturate(1) sepia(0) brightness(1);
+  animation: gentleJournalSway 6s ease-in-out infinite;
+}
+
+.is-bloomed .lily-stem-center,
+.is-bloomed .lily-stem-left,
+.is-bloomed .lily-stem-right,
+.is-bloomed .lily-leaf {
+  transform: rotate(0deg) scaleY(1);
+}
+
+@keyframes gentleJournalSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+/* Watering Can */
+.lily-can-wrapper {
+  position: relative;
+  width: 105px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  cursor: var(--cursor-move, grab);
+  touch-action: none;
+  z-index: 10;
+  transition: transform 0.35s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.lily-can-wrapper.dragging {
+  cursor: var(--cursor-move, grabbing);
+  transition: none;
+}
+
+.lily-can-svg {
+  width: 96px;
+  height: 80px;
+  filter: drop-shadow(0 4px 6px rgba(31, 30, 27, 0.08));
+}
+
+.lily-can-label {
+  font-family: var(--font-hand, 'Caveat', cursive);
+  font-size: 1.25rem;
+  color: var(--ink-2, #514d45);
+  margin-top: -4px;
+}
+
+/* Pouring Water Stream */
+.lily-stream {
+  position: absolute;
+  top: 34px;
+  left: -18px;
+  width: 2px;
+  height: 0;
+  background: linear-gradient(to bottom, #76a9c7, transparent);
+  transform: rotate(35deg);
+  transform-origin: top right;
+  opacity: 0;
+  transition: opacity 0.2s ease, height 0.2s ease;
+  pointer-events: none;
+}
+
+.lily-stream.active {
+  opacity: 0.85;
+  height: 95px;
+}
+
+/* Droplets */
+.lily-droplets {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  width: 100%;
+  height: 150px;
+  pointer-events: none;
+}
+
+.lily-drop {
+  position: absolute;
+  width: 4px;
+  height: 8px;
+  background-color: #76a9c7;
+  border-radius: 50%;
+  animation: lilyDropFall 0.65s ease-in forwards;
+}
+
+@keyframes lilyDropFall {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(110px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* Respect your site's reduced-motion accessibility setting */
+@media (max-width: 480px) {
+  .lily-specimen-card {
+    padding: 1.4rem 0.9rem 1.15rem;
+  }
+
+  .lily-stage {
+    height: 245px;
+    padding: 0 0.25rem;
+  }
+
+  .lily-plant-area {
+    width: 185px;
+    height: 225px;
+  }
+
+  .lily-can-wrapper {
+    width: 86px;
+  }
+
+  .lily-can-svg {
+    width: 80px;
+    height: 68px;
+  }
+
+  .lily-guide-arrow {
+    top: 4.75rem;
+    right: 2rem;
+    width: 84px;
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-bloomed .lily-svg {
+    animation: none;
+  }
+  .lily-can-wrapper,
+  .lily-stem-left,
+  .lily-stem-right,
+  .lily-stem-center,
+  .lily-leaf,
+  .lily-svg {
+    transition: none;
+  }
+}

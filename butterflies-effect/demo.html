@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ASCII Butterflies Demo</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #06070c;
+        overflow: hidden;
+      }
+      #butterfly-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        touch-action: none;
+      }
+      .content {
+        position: relative;
+        z-index: 1;
+        color: white;
+        font-family: system-ui, sans-serif;
+        padding: 48px;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="butterfly-canvas" aria-hidden="true"></canvas>
+
+    <div class="content">
+      <h1>Your Site Content Here</h1>
+      <p>Click anywhere on the background to startle the butterflies.</p>
+    </div>
+
+    <script src="./butterflies.min.js"></script>
+    <script>
+      AsciiButterflies.startButterflies("#butterfly-canvas", {
+        theme: "dark", // "dark" or "light"
+        // count: 12,  // optional: fix number of butterflies
+      });
+    </script>
+  </body>
+</html>

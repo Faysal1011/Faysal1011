@@ -17,23 +17,34 @@ export function useReveal(options = {}) {
       return undefined;
     }
 
+    // Reveal immediately if already inside or above the viewport on mount
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight * 1.05) {
+      setRevealed(true);
+      return undefined;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
+        for (const entry of entries) {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight * 1.1) {
             setRevealed(true);
             observer.disconnect();
+            break;
           }
-        });
+        }
       },
       {
-        threshold: options.threshold ?? 0.12,
-        rootMargin: options.rootMargin ?? '0px 0px -30px 0px',
+        threshold: options.threshold ?? 0.01,
+        rootMargin: options.rootMargin ?? '0px 0px 140px 0px',
       }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    return () => {
+      observer.disconnect();
+    };
   }, [revealed, options.threshold, options.rootMargin]);
 
   return [ref, revealed];

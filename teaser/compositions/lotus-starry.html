@@ -1,0 +1,111 @@
+<template>
+  <style>
+    @font-face {
+      font-family: 'Cormorant Garamond';
+      font-style: normal;
+      font-weight: 400;
+      src: url('assets/fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Instrument Sans';
+      font-style: normal;
+      font-weight: 400;
+      src: url('assets/fonts/instrument-sans-latin-400-normal.woff2') format('woff2');
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 108px 192px;
+      gap: 72px;
+      color: #1f1e1b;
+    }
+    .pond-card {
+      background: #e2eff8;
+      padding: 20px;
+      border: 1px solid rgba(44, 91, 130, 0.2);
+      box-shadow: 0 22px 48px rgba(31, 30, 27, 0.1);
+    }
+    .pond-card img {
+      display: block;
+      width: 440px;
+      height: 586px;
+      object-fit: cover;
+    }
+    .starry-frame {
+      background: #4e3f32;
+      padding: 14px;
+      box-shadow: 0 22px 48px rgba(31, 30, 27, 0.14);
+    }
+    .starry-mat {
+      background: #fffef9;
+      padding: 18px;
+    }
+    .starry-mat img {
+      display: block;
+      width: 680px;
+      height: 518px;
+      object-fit: cover;
+    }
+    .pair-caption {
+      margin-top: 18px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px;
+      color: #1f1e1b;
+    }
+    .pair-sub {
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 28px;
+      color: #514d45;
+      margin-top: 6px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="lotus-starry" data-width="1920" data-height="1080">
+    <div id="lotus-clip" class="clip" data-start="0" data-duration="2.8" data-track-index="0">
+      <div id="lotus-block">
+        <div class="pond-card">
+          <img src="assets/lotus-popup-card.jpg" alt="Lotus popup card" />
+        </div>
+        <p class="pair-caption">The September 28 lotus pond</p>
+        <p class="pair-sub">Pink lotuses, lily pads &amp; dragonflies</p>
+      </div>
+    </div>
+
+    <div id="starry-clip" class="clip" data-start="0.2" data-duration="2.6" data-track-index="1">
+      <div id="starry-block">
+        <div class="starry-frame">
+          <div class="starry-mat">
+            <img src="assets/starry-night-painting.jpg" alt="Starry Night painting" />
+          </div>
+        </div>
+        <p class="pair-caption">Starry Night, painted together</p>
+        <p class="pair-sub">One of the things we made</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      '#lotus-block',
+      { opacity: 0, x: -36 },
+      { opacity: 1, x: 0, duration: 0.72, ease: 'power4.out' },
+      0
+    );
+    tl.fromTo(
+      '#starry-block',
+      { opacity: 0, x: 36 },
+      { opacity: 1, x: 0, duration: 0.72, ease: 'power4.out' },
+      0.18
+    );
+    tl.to(
+      ['#lotus-block', '#starry-block'],
+      { opacity: 0, duration: 0.35, ease: 'power2.in' },
+      2.4
+    );
+    window.__timelines['lotus-starry'] = tl;
+  </script>
+</template>
