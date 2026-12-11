@@ -312,6 +312,15 @@ export function PhotoBooth({
   const [copied, setCopied] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
   const [camPaused, setCamPaused] = useState(false);
+  const [mediaDebug, setMediaDebug] = useState({
+    hasStream: false,
+    videoWidth: 0,
+    videoHeight: 0,
+    readyState: 0,
+    paused: true,
+    trackState: 'none',
+    error: '',
+  });
 
   const remotePerson = localPerson === 'Maliha' ? 'Faysal' : 'Maliha';
   const remotePersonRef = useRef(remotePerson);
@@ -362,16 +371,57 @@ export function PhotoBooth({
     };
   }, []);
 
-  // Callback ref so localStreamRef.current is always attached & playing when <video> mounts/re-mounts
-  const attachLocalVideo = useCallback((node) => {
-    localVideoRef.current = node;
-    if (node && localStreamRef.current) {
-      if (node.srcObject !== localStreamRef.current) {
-        node.srcObject = localStreamRef.current;
-      }
-      node.play?.().catch(() => {});
-    }
+  const syncLocalVideoMetrics = useCallback((node, streamOverride) => {
+    const videoEl = node || localVideoRef.current;
+    const stream = streamOverride !== undefined ? streamOverride : localStreamRef.current;
+    const vTrack = stream?.getVideoTracks?.()[0];
+    setMediaDebug((prev) => ({
+      ...prev,
+      hasStream: Boolean(stream),
+      videoWidth: videoEl?.videoWidth || 0,
+      videoHeight: videoEl?.videoHeight || 0,
+      readyState: videoEl?.readyState ?? 0,
+      paused: videoEl?.paused ?? true,
+      trackState: vTrack ? `${vTrack.readyState}/${vTrack.enabled ? 'on' : 'off'}` : 'none',
+    }));
   }, []);
+
+  const ensureVideoPlays = useCallback(
+    (node, stream) => {
+      if (!node) return;
+      node.muted = true;
+      node.defaultMuted = true;
+      node.playsInline = true;
+      node.setAttribute('muted', '');
+      node.setAttribute('playsinline', '');
+      if (stream && node.srcObject !== stream) {
+        node.srcObject = stream;
+      }
+      if (node.srcObject) {
+        node.play?.().catch((playErr) => {
+          if (playErr?.name === 'AbortError') return;
+          setMediaDebug((prev) => ({
+            ...prev,
+            error: playErr
+              ? `${playErr.name || 'PlayError'}: ${playErr.message || 'play() rejected'}`
+              : prev.error,
+          }));
+        });
+      }
+      syncLocalVideoMetrics(node, stream);
+    },
+    [syncLocalVideoMetrics]
+  );
+
+  // Callback ref so localStreamRef.current is always attached & playing when <video> mounts/re-mounts
+  const attachLocalVideo = useCallback(
+    (node) => {
+      localVideoRef.current = node;
+      if (!node) return;
+      ensureVideoPlays(node, localStreamRef.current);
+    },
+    [ensureVideoPlays]
+  );
 
   // Re-attach remote stream if returning from Captured Preview ("Retake photo")
   useEffect(() => {
@@ -392,12 +442,14 @@ export function PhotoBooth({
     async function initMedia() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         if (!isMounted) return;
+        const msg = 'Camera access requires a secure HTTPS connection in Chrome.';
         setStatus('error');
-        setErrorMsg(
-          'Camera access requires a secure HTTPS connection in Chrome.'
-        );
+        setErrorMsg(msg);
+        setMediaDebug((prev) => ({ ...prev, hasStream: false, error: msg }));
         return;
       }
+
+      setMediaDebug((prev) => ({ ...prev, error: '' }));
 
       try {
         let stream;
@@ -406,12 +458,16 @@ export function PhotoBooth({
             video: { facingMode: 'user' },
             audio: true,
           });
-        } catch {
+        } catch (primaryErr) {
           if (!isMounted) return;
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: false,
-          });
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false,
+            });
+          } catch (fallbackErr) {
+            throw fallbackErr || primaryErr;
+          }
         }
         if (!isMounted) {
           stream.getTracks().forEach((t) => t.stop());
@@ -419,18 +475,25 @@ export function PhotoBooth({
         }
         localStreamRef.current = stream;
         if (localVideoRef.current) {
-          localVideoRef.current.srcObject = stream;
-          localVideoRef.current.play?.().catch(() => {});
+          ensureVideoPlays(localVideoRef.current, stream);
+        } else {
+          syncLocalVideoMetrics(null, stream);
         }
         setMediaReady(true);
         setStatus(initialInviteCode.current ? 'connecting' : 'waiting');
       } catch (err) {
         if (!isMounted) return;
+        const errName = err?.name || 'MediaError';
+        const errDetail = err?.message ? `${errName}: ${err.message}` : errName;
         setStatus('error');
-        const errName = err?.name ? ` (${err.name})` : '';
         setErrorMsg(
-          `Camera or microphone access failed${errName}. Please allow access and reload.`
+          `Camera or microphone access failed (${errName}). Please allow access and reload.`
         );
+        setMediaDebug((prev) => ({
+          ...prev,
+          hasStream: false,
+          error: errDetail,
+        }));
       }
     }
 
@@ -444,8 +507,17 @@ export function PhotoBooth({
       localStreamRef.current?.getTracks().forEach((t) => t.stop());
       localStreamRef.current = null;
       remoteStreamRef.current = null;
+      setMediaDebug({
+        hasStream: false,
+        videoWidth: 0,
+        videoHeight: 0,
+        readyState: 0,
+        paused: true,
+        trackState: 'none',
+        error: '',
+      });
     };
-  }, [active]);
+  }, [active, ensureVideoPlays, syncLocalVideoMetrics]);
 
   // Initialize PeerJS host or connect as guest once local stream is ready
   useEffect(() => {
@@ -841,6 +913,27 @@ export function PhotoBooth({
         </p>
       )}
 
+      <div className="booth-debug-readout" aria-live="polite">
+        <span>
+          <strong>status:</strong> {status}
+        </span>
+        <span>
+          <strong>active:</strong> {String(active)}
+        </span>
+        <span>
+          <strong>hasStream:</strong> {String(mediaDebug.hasStream)}
+        </span>
+        <span>
+          <strong>video:</strong> {mediaDebug.videoWidth}×{mediaDebug.videoHeight} (rs:{mediaDebug.readyState}, paused:{String(mediaDebug.paused)})
+        </span>
+        <span>
+          <strong>track:</strong> {mediaDebug.trackState}
+        </span>
+        <span>
+          <strong>error:</strong> {mediaDebug.error || errorMsg || 'none'}
+        </span>
+      </div>
+
       {!capturedUrl ? (
         <div className="booth-polaroid-frame">
           <AlpanaCorner className="booth-corner-alpana tl" />
@@ -855,6 +948,19 @@ export function PhotoBooth({
                 playsInline
                 muted
                 className="booth-video mirrored"
+                onLoadedMetadata={(e) => {
+                  ensureVideoPlays(e.currentTarget, localStreamRef.current);
+                }}
+                onPlaying={(e) => syncLocalVideoMetrics(e.currentTarget)}
+                onResize={(e) => syncLocalVideoMetrics(e.currentTarget)}
+                onPause={(e) => syncLocalVideoMetrics(e.currentTarget)}
+                onError={(e) => {
+                  const vErr = e.currentTarget.error;
+                  setMediaDebug((prev) => ({
+                    ...prev,
+                    error: vErr ? `VideoError(${vErr.code}): ${vErr.message || 'playback failed'}` : 'VideoElementError',
+                  }));
+                }}
               />
               <BoothFilterOverlay
                 overlay={currentOverlay}

@@ -171,6 +171,26 @@
   margin-bottom: 1.25rem;
 }
 
+.booth-debug-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 1rem;
+  background: var(--paper-ivory);
+  border: 1px dashed var(--rule);
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.booth-debug-readout strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 /* Polaroid Dual Frame with Alpana Corners */
 .booth-polaroid-frame {
   position: relative;
@@ -225,6 +245,9 @@
 }
 
 .booth-video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -232,6 +255,7 @@
 }
 
 .booth-video.mirrored {
+  -webkit-transform: scaleX(-1);
   transform: scaleX(-1);
 }
 
