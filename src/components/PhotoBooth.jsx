@@ -332,6 +332,8 @@ export function PhotoBooth({
   const [soloLayout, setSoloLayout] = useState('solo'); // 'solo' | 'dual'
   const [pose1Url, setPose1Url] = useState(null);
   const [remoteFrameUrl, setRemoteFrameUrl] = useState(null);
+  const [channelStatus, setChannelStatus] = useState('CONNECTING');
+  const [framesReceived, setFramesReceived] = useState(0);
 
   const remotePerson = localPerson === 'Maliha' ? 'Faysal' : 'Maliha';
   const localPersonRef = useRef(localPerson);
@@ -545,10 +547,12 @@ export function PhotoBooth({
 
   // Connect to Supabase Realtime Broadcast & Presence channel `booth-${roomCode}`
   useEffect(() => {
-    if (!active) return undefined;
+    if (!active || !roomCode) return undefined;
 
     let disposed = false;
     channelSubscribedRef.current = false;
+    setChannelStatus('CONNECTING');
+    setFramesReceived(0);
     setRemoteFrameUrl(null);
     setErrorMsg('');
 
@@ -581,8 +585,12 @@ export function PhotoBooth({
     });
 
     channel.on('broadcast', { event: 'frame' }, ({ payload }) => {
-      if (disposed || !payload?.frame || payload.senderId === clientId) return;
-      setRemoteFrameUrl(payload.frame);
+      if (disposed) return;
+      const incomingImage = payload?.image || payload?.frame;
+      if (!incomingImage) return;
+      if (payload?.senderId && payload.senderId === clientId) return;
+      setFramesReceived((n) => n + 1);
+      setRemoteFrameUrl(incomingImage);
     });
 
     channel.on('broadcast', { event: 'filter' }, ({ payload }) => {
@@ -599,8 +607,10 @@ export function PhotoBooth({
 
     channel.subscribe(async (subStatus) => {
       if (disposed) return;
+      setChannelStatus(subStatus);
       if (subStatus === 'SUBSCRIBED') {
         channelSubscribedRef.current = true;
+        setErrorMsg('');
         try {
           await channel.track({
             person: localPersonRef.current,
@@ -612,6 +622,8 @@ export function PhotoBooth({
       } else if (subStatus === 'CHANNEL_ERROR' || subStatus === 'TIMED_OUT') {
         channelSubscribedRef.current = false;
         setErrorMsg('Realtime booth connection interrupted. Retrying…');
+      } else if (subStatus === 'CLOSED') {
+        channelSubscribedRef.current = false;
       }
     });
 
@@ -665,12 +677,13 @@ export function PhotoBooth({
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       drawMirroredVideo(ctx, video, 0, 0, FRAME_WIDTH, FRAME_HEIGHT);
-      const frame = canvas.toDataURL('image/jpeg', FRAME_JPEG_QUALITY);
+      const dataUrl = canvas.toDataURL('image/jpeg', FRAME_JPEG_QUALITY);
       channel.send({
         type: 'broadcast',
         event: 'frame',
         payload: {
-          frame,
+          image: dataUrl,
+          sender: roleRef.current,
           senderId: clientIdRef.current,
         },
       });
@@ -1076,6 +1089,8 @@ export function PhotoBooth({
               }}
             >
               <input
+                id="booth-room-code-input"
+                name="roomCode"
                 type="text"
                 value={joinInput}
                 onChange={(e) => setJoinInput(e.target.value)}
@@ -1102,6 +1117,12 @@ export function PhotoBooth({
           <span>{localError ? `Local camera: ${localError}` : errorMsg}</span>
         </div>
       )}
+
+      <div className="booth-channel-status-line" aria-live="polite">
+        <span>Channel: {channelStatus}</span>
+        <span aria-hidden="true">·</span>
+        <span>Frames received: {framesReceived}</span>
+      </div>
 
       {!capturedUrl ? (
         <div className="booth-polaroid-frame">
@@ -1321,6 +1342,8 @@ export function PhotoBooth({
 
           <div className="booth-polaroid-footer">
             <input
+              id="booth-caption-input"
+              name="frameCaption"
               type="text"
               className="booth-caption-input"
               value={frameCaption}

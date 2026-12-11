@@ -214,6 +214,18 @@
   color: var(--ink-2);
 }
 
+.booth-channel-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  color: var(--ink-3);
+}
+
 .booth-debug-row {
   display: flex;
   flex-wrap: wrap;
