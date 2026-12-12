@@ -10,11 +10,11 @@ I think about the fried chicken after classes. How we keep saying the same thing
 
 I miss those little moments even while they're happening sometimes.
 
-Fyodor and Midori earned such a permanent place in our little world. I remember that we were just stopping by the shop. Nothing particularly special was supposed to happen but then out of nowhere you grabbed a plushie for me. Now I'm writing about them. Somehow, the most random things become the most memorable.
+Fyodor and Midori earned such a permanent place in our little world. I remember that we were just stopping by the shop. Nothing particularly special was supposed to happen but then out of nowhere you grabbed a plushie for me. Now I'm writing about them. Somehow the most random things become most memorable.
 
 I think about that sunflower quite a lot, too.
 
-You were the first girl who ever gave me a flower. I wonder if you ever understood what that meant to me. I didn't want it to wither away, so I tried to preserve it. I know, a little dramatic. I genuinely couldn't bear the thought of something you had given me simply disappearing with time. I wanted to keep it. I wanted to hold on to something that came from you.
+You were the first person who ever gave me a flower. I wonder if you ever understood what that meant to me. I didn't want it to wither away, so I tried to preserve it. I know, a little dramatic. I genuinely couldn't bear the thought of something you had given me simply disappearing with time. I wanted to keep it. I wanted to hold on to something that came from you.
 
 I suppose I've always been a little sentimental about the things that remind me of us.
 
@@ -22,19 +22,19 @@ The lotus card, the origami flowers, the keychain, the certificate, the socks an
 
 Your Certificate of Appreciation is particularly close to my heart. I still think about the things you wrote in it. You recognized my efforts, the way I love you and the things we've built together. You called me your solace, your peace, and your smiles. Do you know how it feels to be described that way by someone you care so much about? Sometimes I read those words and wonder whether I really make you feel all those things. I hope I do. I hope I've given you even a fraction of the comfort and happiness you've given me.
 
-I haven't forgotten that line. The way the ocean refuses to stop kissing the shoreline.
+I haven't forgotten it. How the ocean refuses to kiss the shoreline.
 
 I wish I'd made more things with my own hands for you. I really do. You've put so much thought into my gifts that sometimes I feel I haven't quite managed to return that thoughtfulness in the same way. I've spent a lot of time thinking about what I could make that would feel meaningful enough. That's partly why I wanted to put this collection together. I didn't want to give you another website or simply put some photographs together. I wanted to make something that belonged to us. Something that would remind you of us. The little details, the silly memories and the things that are so insignificantly significant to us.
 
 There's so much about you that I admire and I don't want all of it to get lost in a letter about being your partner. I admire you as a person. Your clearheadedness, your persistence and your fairness. I admire how you approach things and how seriously you take the future you're working towards. I know university is a big chapter waiting for you and I genuinely hope it brings you everything you've been working for. I hope you meet people who inspire you, discover things you didn't know you were capable of and find opportunities that make you proud of yourself. I want to see you do well. Not because of what it means for us but because you deserve to see your own efforts turn into something beautiful.
 
-I keep going back to Eid too. Our matching red outfits, how radiant you were and Dhaka traffic. More than anything, I remember how we just sat there talking. I don't even remember everything we talked about. I think I was too busy looking at you to take it all in. I remember how I felt. How comfortable the afternoon was. How I didn't particularly want it to end.
+I keep going back to Eid too. Our matching red outfits, how radiant you were and Dhaka traffic. More than anything, I remember how we just sat there talking. I don't even remember everything we talked about because my eyes shut my ears. I remember how I felt. How comfortable the afternoon was. How I didn't particularly want it to end.
 
 I wish I could revisit some of these days sometimes. Not to change anything or make them better. Just to experience them once more, knowing what I know now.
 
 Our Starry Night, those questionable playdough creations, our Mario game, our English poster, our Dhanmondi Lake strolls, anchoring events with you, preparing presentations and all those college days that became a little more special because you were part of them.
 
-Among all these, there were times when my insecurities got the better of me. Times when I struggled to understand myself, let alone explain what was going on in my head. You've seen the parts of me that aren't particularly easy to deal with. The less confident, less organised, sometimes unnecessarily complicated parts.
+Among all these, there were times when my insecurities got the better of me. Times when I struggled to understand myself, let alone explain what was going on in my head. You've seen the parts of me that aren't particularly easy to deal with. The less confident, less organized, sometimes unnecessarily complicated parts.
 
 And you were patient with me.
 
@@ -62,7 +62,7 @@ Happy first anniversary, my Boka.
 
 Thank you for this year. For the flowers, the thoughtful gifts, the laughter, the patience, the adventures and all the little things in between.
 
-I love you. If there's one thing I hope you never doubt, it's that none of these moments have ever felt ordinary to me, because I got to experience them with you.
+I love you. If there's one thing I hope you never doubt, it's that none of these moments have ever been ordinary to me simply because they happened with you.
 
 Always,
 
